@@ -132,6 +132,15 @@ document.querySelectorAll('a[href^="sms:"]').forEach(a => {
   });
 });
 
+/* Client account sign-in clicks (header, mobile menu, footer). */
+document.querySelectorAll('a[data-cta^="signin-"]').forEach(a => {
+  a.addEventListener('click', () => {
+    if (typeof gtag === 'function') {
+      gtag('event', 'signin_click', { cta: a.dataset.cta });
+    }
+  });
+});
+
 /* App Store badge clicks (footer, home page, thank-you page). */
 document.querySelectorAll('a.app-badge').forEach(a => {
   a.addEventListener('click', () => {

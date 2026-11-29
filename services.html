@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="css/style.css?v=c5035000"/>
+  <link rel="stylesheet" href="css/style.css?v=9fb80a0c"/>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -30,7 +30,7 @@
       { "@type": "Question", "name": "What happens if my flight is delayed?",
         "acceptedAnswer": { "@type": "Answer", "text": "Nothing — we track your flight in real time and adjust the pickup automatically. You get 60 minutes of free wait time after landing." } },
       { "@type": "Question", "name": "Where does the driver meet me at the airport?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Your chauffeur waits inside the terminal at baggage claim with a name sign, helps with your luggage, and walks you to the car. Curbside pickup is also available." } },
+        "acceptedAnswer": { "@type": "Answer", "text": "By default at the arrivals curb: text us when you have your bags and the chauffeur pulls up. If you would rather be met inside, meet & greet at baggage claim with a name sign is $25." } },
       { "@type": "Question", "name": "Do you offer direct billing for companies?",
         "acceptedAnswer": { "@type": "Answer", "text": "Yes — corporate accounts get monthly invoicing, itemized ride reports, and a single point of contact. No card needed per ride." } },
       { "@type": "Question", "name": "Can you provide a Certificate of Insurance (COI)?",
@@ -72,6 +72,7 @@
     <a href="services.html" onclick="closeMenu()"><span class="lang-en">Services</span><span class="lang-es">Servicios</span></a>
     <a href="about.html" onclick="closeMenu()"><span class="lang-en">About</span><span class="lang-es">Nosotros</span></a>
     <a href="blog.html" onclick="closeMenu()">Blog</a>
+    <a href="https://account.pacificeliterides.com" onclick="closeMenu()" data-cta="signin-menu"><span class="lang-en">Sign in</span><span class="lang-es">Iniciar sesión</span></a>
   </nav>
   <div class="mm-actions">
     <a href="booking.html" class="btn btn-primary mm-book" onclick="closeMenu()" data-cta="book-menu"><span class="lang-en">Book a Ride</span><span class="lang-es">Reservar</span></a>
@@ -105,6 +106,7 @@
       <a href="services.html" class="nav-link active">Services</a>
       <a href="about.html" class="nav-link">About</a>
       <a href="blog.html" class="nav-link">Blog</a>
+      <a href="https://account.pacificeliterides.com" class="nav-link" data-cta="signin-header">Sign in</a>
     </nav>
     <div class="nav-right">
       <a href="tel:+16193945340" class="nav-phone">(619) 394-5340</a>
@@ -139,7 +141,7 @@
         <span class="lang-es">Nuestros <em class="gold">Servicios</em></span>
       </h1>
       <p class="body-lg" style="max-width:520px;margin:16px auto 0">
-        <span class="lang-en">Premium transportation solutions for every need — airport, corporate, group, and VIP.</span>
+        <span class="lang-en">Our <a href="index.html" style="color:var(--gold);border-bottom:1px solid rgba(201,168,76,.35)">black car service in San Diego</a>, for every need — airport, corporate, group, and VIP.</span>
         <span class="lang-es">Soluciones de transporte premium para cada necesidad — aeropuerto, corporativo, grupos y VIP.</span>
       </p>
     </div>
@@ -166,7 +168,7 @@
         </p>
         <div class="service-detail-features">
           <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">Flight Tracking</span><span class="lang-es">Seguimiento de Vuelo</span></strong> — <span class="lang-en">we watch your flight 24/7, no call needed</span><span class="lang-es">vigilamos tu vuelo 24/7, sin necesidad de llamar</span></div></div>
-          <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">Meet & Greet</span><span class="lang-es">Bienvenida en Terminal</span></strong> — <span class="lang-en">driver waits inside with a name sign at baggage claim</span><span class="lang-es">conductor espera dentro con letrero en reclamo de equipaje</span></div></div>
+          <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">Airport Pickup</span><span class="lang-es">Recogida en Aeropuerto</span></strong> — <span class="lang-en">curbside pickup, or meet &amp; greet at baggage claim for $25</span><span class="lang-es">recogida en la acera, o recibimiento en el área de equipaje por $25</span></div></div>
           <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">60-Minute Free Wait</span><span class="lang-es">60 Minutos de Espera Gratis</span></strong> — <span class="lang-en">we don't start charging the moment you land</span><span class="lang-es">no cobramos desde el momento en que aterrizas</span></div></div>
           <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">Luggage Handling</span><span class="lang-es">Manejo de Equipaje</span></strong> — <span class="lang-en">driver loads and unloads your bags</span><span class="lang-es">el conductor carga y descarga tu equipaje</span></div></div>
           <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">Black SUV or Escalade</span><span class="lang-es">SUV Negro o Escalade</span></strong> — <span class="lang-en">spotless interior, bottled water, chargers</span><span class="lang-es">interior impecable, agua embotellada, cargadores</span></div></div>
@@ -222,8 +224,8 @@
           <div class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
         </button>
         <div class="faq-a">
-          <span class="lang-en">Your chauffeur waits inside the terminal at baggage claim with a name sign, helps with your luggage, and walks you to the car. Curbside pickup is also available if you prefer.</span>
-          <span class="lang-es">Tu chofer espera dentro de la terminal en el reclamo de equipaje con un letrero, ayuda con tu equipaje y te acompaña al auto. También hay recogida en la acera si lo prefieres.</span>
+          <span class="lang-en">By default at the arrivals curb: text us when you have your bags and the chauffeur pulls up. If you would rather be met inside, meet &amp; greet at baggage claim with a name sign is $25.</span>
+          <span class="lang-es">Por defecto en la acera de llegadas: escríbenos cuando tengas tus maletas y el chofer se acerca. Si prefieres que te esperen adentro, el recibimiento en el área de equipaje con letrero cuesta $25.</span>
         </div>
       </div>
     </div>
@@ -259,9 +261,9 @@
           <span class="lang-es">Los vuelos internacionales suelen salir de LAX, no de SAN — y son 2–2.5 horas de camino. Hacemos la ruta San Diego ↔ LAX en ambos sentidos a un precio fijo, para que trabajes, duermas o hagas llamadas mientras tu chofer maneja la 405. Cada viaje empieza o termina en el Condado de San Diego.</span>
         </p>
         <div class="service-detail-features">
-          <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">$375 One Way, $700 Round Trip</span><span class="lang-es">$375 por Trayecto, $700 Ida y Vuelta</span></strong> — <span class="lang-en">book both legs together and save $50; return any day. Fuel, tolls, meet &amp; greet and wait included</span><span class="lang-es">reserva ambos trayectos juntos y ahorra $50; regresa cualquier día. Combustible, peajes, recibimiento y espera incluidos</span></div></div>
+          <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">$375 One Way, $700 Round Trip</span><span class="lang-es">$375 por Trayecto, $700 Ida y Vuelta</span></strong> — <span class="lang-en">book both legs together and save $50; return any day. Fuel, tolls and wait time included</span><span class="lang-es">reserva ambos trayectos juntos y ahorra $50; regresa cualquier día. Combustible, peajes y espera incluidos</span></div></div>
           <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">Departure Timed to Your Flight</span><span class="lang-es">Salida Según Tu Vuelo</span></strong> — <span class="lang-en">we suggest a pickup time with buffer for 405 traffic and check-in</span><span class="lang-es">sugerimos hora de recogida con margen para el tráfico y el check-in</span></div></div>
-          <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">LAX Arrivals Covered</span><span class="lang-es">Llegadas a LAX Cubiertas</span></strong> — <span class="lang-en">flight tracked, name sign at baggage claim, 60 minutes free on domestic arrivals and 90 on international — no LAX-it shuttle</span><span class="lang-es">vuelo rastreado, letrero en la zona de equipaje, 60 min gratis en vuelos nacionales y 90 en internacionales — sin shuttle a LAX-it</span></div></div>
+          <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">LAX Arrivals Covered</span><span class="lang-es">Llegadas a LAX Cubiertas</span></strong> — <span class="lang-en">flight tracked, curbside pickup once you have your bags, 60 minutes free on domestic arrivals and 90 on international — no LAX-it shuttle</span><span class="lang-es">vuelo rastreado, recogida en la acera con tus maletas, 60 min gratis en vuelos nacionales y 90 en internacionales — sin shuttle a LAX-it</span></div></div>
           <div class="sdf-row"><span class="sdf-check">✓</span><div><strong><span class="lang-en">Full Luggage Room</span><span class="lang-es">Espacio Completo de Equipaje</span></strong> — <span class="lang-en">Escalade ESV or Suburban, up to 6 passengers with oversized bags</span><span class="lang-es">Escalade ESV o Suburban, hasta 6 pasajeros con maletas grandes</span></div></div>
         </div>
         <div class="service-detail-price">
@@ -716,6 +718,7 @@
           </a>
         </div>
         <a href="https://apps.apple.com/us/app/id6833778131" class="app-badge" target="_blank" rel="noopener" data-cta="app-footer" aria-label="Download on the App Store"><img class="lang-en" src="web-photos/app-store-badge-en.svg" alt="Download on the App Store" width="120" height="40" loading="lazy"><img class="lang-es" src="web-photos/app-store-badge-es.svg" alt="Consíguelo en el App Store" width="120" height="40" loading="lazy"></a>
+        <a href="https://account.pacificeliterides.com" class="footer-signin" data-cta="signin-footer"><span class="lang-en">Sign in &middot; My rides</span><span class="lang-es">Iniciar sesión &middot; Mis viajes</span></a>
       </div>
       <div>
         <div class="footer-col-title"><span class="lang-en">Services</span><span class="lang-es">Servicios</span></div>
@@ -769,6 +772,6 @@
   <a href="booking.html" class="fb-quote" data-cta="quote-bar"><span class="lang-en">Quote</span><span class="lang-es">Cotizar</span></a>
 </div>
 
-<script src="js/main.js?v=70e7f273"></script>
+<script src="js/main.js?v=ead628f7"></script>
 </body>
 </html>

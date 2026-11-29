@@ -1825,3 +1825,11 @@ input[type=time].wiz-input::-webkit-calendar-picker-indicator {
 .app-badge img { height: 40px; width: auto; }
 .app-cta-note, .cta-banner .app-cta-note { margin: 28px auto 0; font-size: 14px; color: rgba(255,255,255,.6); }
 .app-cta-note + .app-badge { margin-top: 12px; }
+
+/* ===== SIGN IN (client account) ===== */
+.footer-signin { display: block; margin-top: 12px; font-size: 13px; color: rgba(255,255,255,.6); }
+.footer-signin:hover { color: var(--gold); }
+
+/* Home hero: the small gold line is the H1 ("Black Car Service in San Diego"); the big tagline is a <p>. */
+h1.hero-badge { font-family: var(--font-body); line-height: normal; margin-top: 0; }
+p.hero-h1 { font-family: var(--font-head); }
