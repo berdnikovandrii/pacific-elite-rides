@@ -236,19 +236,18 @@
 
           <div class="wiz-field">
             <label class="wiz-label" id="lPax">Passengers</label>
-            <div class="wiz-select-wrap">
-              <select id="passengers" class="wiz-input" onchange="WIZ.state.passengers=this.value">
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8+">8+</option>
+            <!-- Any number of passengers (Andrii, 2026-12-08): 7 = one large 7-seat SUV, 8-14 = several SUVs
+                 or (not to/from an airport) the Sprinter Party Bus, 15+ = quoted by hand. See WIZ.syncGroup. -->
+            <input type="number" id="passengers" class="wiz-input" inputmode="numeric" pattern="[0-9]*" min="1" max="500" step="1" value="1"
+                   oninput="WIZ.setPassengers(this.value)" onchange="WIZ.setPassengers(this.value, true)">
+            <div class="wiz-select-wrap" id="groupWrap" style="display:none;margin-top:10px">
+              <select id="groupChoice" class="wiz-input" onchange="WIZ.state.groupChoice=this.value;WIZ.updateEstimate()">
+                <option value="suvs" id="groupOptSuvs">2 black SUVs</option>
+                <option value="sprinter" id="groupOptSprinter">Sprinter Party Bus</option>
               </select>
               <span class="wiz-chev">&#9662;</span>
             </div>
+            <p id="paxNote" style="display:none;margin:8px 0 0;font-size:13px;line-height:1.45;opacity:.8"></p>
           </div>
 
           <div class="wiz-field">
@@ -522,6 +521,18 @@ var DICT = {
     fareTimeNote: 'Based on drive time · hourly rate, $75 min · confirmed within 15 min',
     fareEventLabel: 'Estimated flat rate',
     fareEventNote: 'Round trip · includes up to 5 hrs wait during the event · SUV up to 6',
+    paxOptSuvs: '{n} black SUVs',
+    paxOptSeven: 'One large 7-seat SUV',
+    paxOptSprinter: 'Sprinter Party Bus · $180/hr',
+    paxNoteSeven: '7 passengers ride in one large SUV with 7 seats, at the same price. Luggage room is smaller, so tell us your bags in the notes.',
+    paxNoteSuvs: 'One SUV seats up to 6, so your group rides in {n} black SUVs. The price is for all of them together.',
+    paxNoteSprinter: 'Sprinter Party Bus: up to 14 passengers, $180 per hour, 4-hour minimum. We confirm the total within 15 minutes.',
+    paxNoteNoSprinter: 'The Sprinter Party Bus does not do airport pickups or drop-offs.',
+    paxNoteLarge: 'For 15 or more passengers we put together the right vehicles and confirm the price within 15 minutes.',
+    fareSeven: 'one large SUV with 7 seats',
+    fareSuvs: '{n} SUVs for {p} passengers',
+    fareSprinter: 'Sprinter Party Bus · $180/hr · 4 hr minimum · confirmed within 15 min',
+    fareGroupLarge: 'Group of 15+ · we put together the right vehicles · confirmed within 15 min',
     errOutOfArea: 'We serve Southern California only',
     moreOptions: 'More options — vehicle, flight number',
     notesOptional:  '(optional)',
@@ -623,6 +634,18 @@ var DICT = {
     fareTimeNote: 'Según tiempo de viaje · tarifa por hora, mín. $75 · confirmada en 15 min',
     fareEventLabel: 'Tarifa fija estimada',
     fareEventNote: 'Ida y vuelta · incluye hasta 5 h de espera durante el evento · SUV hasta 6',
+    paxOptSuvs: '{n} SUV negras',
+    paxOptSeven: 'SUV grande de 7 asientos',
+    paxOptSprinter: 'Sprinter Party Bus · $180/h',
+    paxNoteSeven: '7 pasajeros viajan en una SUV grande de 7 asientos, al mismo precio. Hay menos espacio para equipaje: indícanos tus maletas en las notas.',
+    paxNoteSuvs: 'Una SUV lleva hasta 6, así que tu grupo viaja en {n} SUV negras. El precio es por todas juntas.',
+    paxNoteSprinter: 'Sprinter Party Bus: hasta 14 pasajeros, $180 por hora, mínimo 4 horas. Confirmamos el total en 15 minutos.',
+    paxNoteNoSprinter: 'La Sprinter Party Bus no hace recogidas ni entregas en aeropuertos.',
+    paxNoteLarge: 'Para 15 o más pasajeros organizamos los vehículos adecuados y confirmamos el precio en 15 minutos.',
+    fareSeven: 'una SUV grande de 7 asientos',
+    fareSuvs: '{n} SUV para {p} pasajeros',
+    fareSprinter: 'Sprinter Party Bus · $180/h · mínimo 4 h · confirmada en 15 min',
+    fareGroupLarge: 'Grupo de 15+ · organizamos los vehículos adecuados · confirmada en 15 min',
     errOutOfArea: 'Solo servimos el sur de California',
     moreOptions: 'Más opciones — vehículo, número de vuelo',
     notesOptional:  '(opcional)',
@@ -663,6 +686,7 @@ window.WIZ = {
     returnDate:  '',
     returnTime:  '',
     passengers:  '1',
+    groupChoice: 'suvs',
     seats:       0,
     flight:      '',
     pickup:      '',
@@ -790,7 +814,8 @@ window.WIZ = {
         if (el('rideAmPm')) el('rideAmPm').value = parts[1] || '';
       }
     }
-    if (el('passengers')) el('passengers').value = s.passengers;
+    if (el('passengers')) el('passengers').value = String(this.paxCount()); /* an old saved "8+" becomes 8 */
+    this.syncGroup();
     if (el('seats'))      el('seats').value      = String(s.seats || 0);
     if (el('vehicle'))    el('vehicle').value    = s.vehicle;
     if (el('flight'))     el('flight').value     = s.flight;
@@ -1003,6 +1028,99 @@ window.WIZ = {
     var seatFee = extraSeats * this.EXTRA_SEAT_FEE * ((res && res.roundTrip) ? 2 : 1);
     return { night: night, seatFee: seatFee, extraSeats: extraSeats };
   },
+  /* ── Group size (Andrii, 2026-12-08) ─────────────────────────
+     Any number of passengers. Up to 6: one SUV. Exactly 7: one large SUV
+     with 7 seats at the same price. 8–14: several SUVs, 6 in each, the fare
+     times the number of SUVs — or, when the ride is not to or from an
+     airport, the Sprinter Party Bus (it does not do airport pickups or
+     drop-offs). 15 and more: Andrii puts the vehicles together himself, so
+     no price is shown. The same rule lives in the CRM auto-quote and in the
+     voice assistant (supabase/functions/auto-quote, voice-agent/rates.ts). */
+  paxCount: function() {
+    var n = parseInt(this.state.passengers, 10);
+    return n > 0 ? Math.min(n, 500) : 1;
+  },
+  suvCount: function() {
+    var n = this.paxCount();
+    return n <= 7 ? 1 : Math.ceil(n / 6);
+  },
+  isAirportTrip: function() {
+    var s = this.state;
+    if (s.serviceType === 'Airport Transfer' || s.serviceType === 'LAX Transfer') return true;
+    var re = /\bairport\b|\((san|lax|sna|ont|bur|lgb|psp|cld)\)|\blax\b|los angeles international|world way|cross border xpress|\bcbx\b/i;
+    return re.test(s.pickup || '') || re.test(s.dropoff || '');
+  },
+  sprinterChosen: function() {
+    var n = this.paxCount();
+    return this.state.groupChoice === 'sprinter' && n >= 7 && n <= 14 && !this.isAirportTrip();
+  },
+  setPassengers: function(v, final) {
+    var n = parseInt(v, 10);
+    if (final) {
+      n = n > 0 ? Math.min(n, 500) : 1;
+      if (el('passengers')) el('passengers').value = String(n);
+    }
+    if (n > 0) this.state.passengers = String(Math.min(n, 500));
+    this.updateEstimate();
+  },
+  /* Shows the group choice and its explanation under "Passengers", and keeps
+     the vehicle in step with it. Called from updateEstimate, so it also runs
+     when an address turns the ride into an airport ride. */
+  syncGroup: function() {
+    var d = DICT[this.state.lang] || DICT.en, n = this.paxCount(), air = this.isAirportTrip();
+    var canSprinter = n >= 7 && n <= 14 && !air;
+    this._sprinterDropped = !canSprinter && this.state.groupChoice === 'sprinter' && n >= 7 && n <= 14;
+    if (!canSprinter && !this._sprinterDropped) this.state.groupChoice = 'suvs';
+    var wrap = el('groupWrap');
+    if (wrap) {
+      wrap.style.display = canSprinter ? '' : 'none';
+      if (el('groupOptSuvs')) el('groupOptSuvs').textContent = n === 7 ? d.paxOptSeven : d.paxOptSuvs.replace('{n}', this.suvCount());
+      if (el('groupOptSprinter')) el('groupOptSprinter').textContent = d.paxOptSprinter;
+      if (el('groupChoice') && canSprinter) el('groupChoice').value = this.state.groupChoice;
+    }
+    var sprinter = this.sprinterChosen();
+    var text = '';
+    if (n >= 15) text = d.paxNoteLarge;
+    else if (sprinter) text = d.paxNoteSprinter;
+    else if (n >= 8) text = d.paxNoteSuvs.replace('{n}', this.suvCount()) + (air ? ' ' + d.paxNoteNoSprinter : '');
+    else if (n === 7) text = d.paxNoteSeven;
+    var note = el('paxNote');
+    if (note) { note.textContent = text; note.style.display = text ? '' : 'none'; }
+    /* The Sprinter is a vehicle of its own: the lead must say so. Picking the
+       SUVs again puts back the vehicle this choice replaced. */
+    if (sprinter && this.state.vehicle !== 'Sprinter Party Bus') {
+      this._vehicleBeforeGroup = this.state.vehicle;
+      this.state.vehicle = 'Sprinter Party Bus';
+      if (el('vehicle')) el('vehicle').value = 'Sprinter Party Bus';
+    } else if (!sprinter && this._vehicleBeforeGroup != null) {
+      this.state.vehicle = this._vehicleBeforeGroup;
+      if (el('vehicle')) el('vehicle').value = this._vehicleBeforeGroup;
+      this._vehicleBeforeGroup = null;
+    }
+  },
+  _sprinterDropped: false,
+  _vehicleBeforeGroup: null,
+  /* "SUV up to 6" in the price note becomes what the group actually rides in. */
+  groupNote: function(d, note) {
+    var n = this.paxCount(), cars = this.suvCount();
+    var tag = n === 7 ? d.fareSeven : cars > 1 ? d.fareSuvs.replace('{n}', cars).replace('{p}', n) : '';
+    if (tag) {
+      var seat = this.state.lang === 'es' ? 'SUV hasta 6' : 'SUV up to 6';
+      note = note.indexOf(seat) !== -1 ? note.replace(seat, tag) : tag + ' \u00b7 ' + note;
+    }
+    if (this._sprinterDropped) note += ' \u00b7 ' + d.paxNoteNoSprinter;
+    return note;
+  },
+  /* One line for Andrii in the lead's notes. */
+  groupLine: function() {
+    var n = this.paxCount(), cars = this.suvCount();
+    if (n >= 15) return 'Group: ' + n + ' passengers — vehicles to be put together, no price shown on the site';
+    if (this.sprinterChosen()) return 'Group: ' + n + ' passengers — client chose the Sprinter Party Bus ($180/hr, 4 hr min)';
+    if (cars > 1) return 'Group: ' + n + ' passengers — ' + cars + ' SUVs, the price shown on the site is for all ' + cars;
+    if (n === 7) return 'Group: 7 passengers — one large SUV with 7 seats (needs a 7-seat car)';
+    return '';
+  },
+
   estimateFare: function() {
     var res = this._baseFare();
     if (!res) return res;
@@ -1102,6 +1220,8 @@ window.WIZ = {
     var box = el('fareEst');
     if (!box) return;
     var d = DICT[this.state.lang];
+    this.syncGroup();
+    var pax = this.paxCount(), cars = this.suvCount();
     var res = this.estimateFare();
     /* Remember the last number actually shown to the customer so the lead
        record carries the same figure they saw. Cleared whenever we can't
@@ -1110,6 +1230,15 @@ window.WIZ = {
     if (!res) { box.style.display = 'none'; return; }
 
     box.style.display = 'block';
+    /* 15 or more, or the Sprinter Party Bus: quoted by hand, no number. */
+    if (pax >= 15 || this.sprinterChosen()) {
+      this._estReq = (this._estReq || 0) + 1; /* drop any drive-time answer still on its way */
+      txt('fareEstLabel', d.fareCustomLabel);
+      txt('fareEstAmount', '');
+      txt('fareEstNote', pax >= 15 ? d.fareGroupLarge : d.fareSprinter);
+      box.classList.add('is-custom');
+      return;
+    }
     if (res.custom) {
       var self = this;
       var s = this.state;
@@ -1119,43 +1248,46 @@ window.WIZ = {
       if (s.pickupLoc && s.dropoffLoc && window.google && google.maps && google.maps.DistanceMatrixService) {
         txt('fareEstLabel', d.fareCalcLabel);
         txt('fareEstAmount', '');
-        txt('fareEstNote', d.fareCustomNote);
+        txt('fareEstNote', this.groupNote(d, d.fareCustomNote));
         box.classList.add('is-custom');
         this.estimateByDriveTime(s.pickupLoc, s.dropoffLoc, function(hrs) {
           if (reqId !== self._estReq) return; /* stale response, ignore */
           if (hrs == null) {
             /* Distance Matrix failed/unavailable → plain custom message */
             txt('fareEstLabel', d.fareCustomLabel);
-            txt('fareEstNote', d.fareCustomNote);
+            txt('fareEstNote', self.groupNote(d, d.fareCustomNote));
             return;
           }
           var billedHrs = Math.max(self.HOURLY_MIN_HRS, Math.ceil(hrs * 2) / 2); /* round up to nearest 30 min */
           var amount = Math.max(self.MIN_FARE, Math.round(billedHrs * self.HOURLY_RATE / 5) * 5); /* round to nearest $5, $75 floor */
           /* Stop fee rides on top of the hourly figure too, and after the $75
              floor — the floor is the price of the ride, not of the stops. */
-          amount += (res.stopFee || 0) + (res.seatFee || 0);
+          /* Several SUVs: each one drives the route and the stops; child seats are counted once. */
+          amount = (amount + (res.stopFee || 0)) * cars + (res.seatFee || 0);
           self._lastFare = amount;
           txt('fareEstLabel', d.fareTimeLabel);
           txt('fareEstAmount', '~$' + amount);
-          txt('fareEstNote', self.extrasNote(d, self.stopNote(d, d.fareTimeNote, res.stopFee ? res.stops : 0), res));
+          txt('fareEstNote', self.groupNote(d, self.extrasNote(d, self.stopNote(d, d.fareTimeNote, res.stopFee ? res.stops : 0), res)));
         });
       } else {
         txt('fareEstLabel', d.fareCustomLabel);
         txt('fareEstAmount', '');
-        txt('fareEstNote', d.fareCustomNote);
+        txt('fareEstNote', this.groupNote(d, d.fareCustomNote));
         box.classList.add('is-custom');
       }
     } else {
       this._estReq = (this._estReq || 0) + 1; /* invalidate any in-flight drive-time lookup */
-      this._lastFare = res.amount;
+      /* Several SUVs: the fare (with stops and the night fee) for each, child seats counted once. */
+      var total = (res.amount - (res.seatFee || 0)) * cars + (res.seatFee || 0);
+      this._lastFare = total;
       var isEventRT = res.roundTrip && res.rtKind === 'event';
       txt('fareEstLabel', isEventRT ? d.fareEventLabel : d.fareLabel);
-      txt('fareEstAmount', '$' + res.amount);
+      txt('fareEstAmount', '$' + total);
       /* The stadium package note mentions 5 hours of wait during the event —
          wrong for a LAX round trip, which is two separate airport runs. */
       var baseNote = isEventRT ? d.fareEventNote
                    : (res.roundTrip ? d.fareNote + ' \u00b7 ' + d.fareRT : d.fareNote);
-      txt('fareEstNote', this.extrasNote(d, this.stopNote(d, baseNote, res.stopFee ? res.stops : 0), res));
+      txt('fareEstNote', this.groupNote(d, this.extrasNote(d, this.stopNote(d, baseNote, res.stopFee ? res.stops : 0), res)));
       box.classList.remove('is-custom');
     }
   },
@@ -1732,7 +1864,7 @@ window.WIZ = {
           vehicle:       s.vehicle || null,
           passengers:    s.passengers || null,
           notes:         [s.notes, (s.stops && s.stops.length) ? 'Stops: ' + s.stops.join(', ') : '',
-                          s.seats ? 'Child seats: ' + s.seats : '']
+                          s.seats ? 'Child seats: ' + s.seats : '', this.groupLine()]
                            .filter(function(x) { return x && String(x).trim(); }).join('\n') || null,
           price:         (typeof this._lastFare === 'number') ? this._lastFare : null,
           sms_consent:   !!s.smsConsent,
@@ -1851,6 +1983,7 @@ window.WIZ = {
       returnDate:  '',
       returnTime:  '',
       passengers:  '1',
+      groupChoice: 'suvs',
       seats:       0,
       flight:      '',
       pickup:      '',
