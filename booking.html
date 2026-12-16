@@ -302,7 +302,7 @@
             <div class="wiz-addr-wrap">
               <span class="wiz-dot pickup"></span>
               <input type="text" id="pickup" class="wiz-input addr-pad" placeholder="Airport, hotel, or address"
-                oninput="WIZ.state.pickup=this.value;WIZ.state.pickupLoc=null;WIZ.syncRoundTripVisibility();WIZ.updateEstimate()" onchange="WIZ.clearErr('pickup',this)">
+                oninput="WIZ.state.pickup=this.value;WIZ.state.pickupLoc=null;WIZ.state.pickupZip='';WIZ.syncRoundTripVisibility();WIZ.updateEstimate()" onchange="WIZ.clearErr('pickup',this)">
             </div>
             <div class="wiz-err-msg" id="err-pickup"></div>
           </div>
@@ -319,7 +319,7 @@
             <div class="wiz-addr-wrap">
               <span class="wiz-dot dropoff"></span>
               <input type="text" id="dropoff" class="wiz-input addr-pad" placeholder="Final destination"
-                oninput="WIZ.state.dropoff=this.value;WIZ.state.dropoffLoc=null;WIZ.syncRoundTripVisibility();WIZ.updateEstimate()" onchange="WIZ.clearErr('dropoff',this)">
+                oninput="WIZ.state.dropoff=this.value;WIZ.state.dropoffLoc=null;WIZ.state.dropoffZip='';WIZ.syncRoundTripVisibility();WIZ.updateEstimate()" onchange="WIZ.clearErr('dropoff',this)">
             </div>
             <div class="wiz-err-msg" id="err-dropoff"></div>
           </div>
@@ -691,9 +691,11 @@ window.WIZ = {
     flight:      '',
     pickup:      '',
     pickupLoc:   null,
+    pickupZip:   '',
     stops:       [],
     dropoff:     '',
     dropoffLoc:  null,
+    dropoffZip:  '',
     name:        '',
     phone:       '',
     email:       '',
@@ -1190,6 +1192,9 @@ window.WIZ = {
 
     /* Neither endpoint is an airport → we can't zone-price it */
     if (!puSAN && !drSAN) return { custom: true, stops: stops.length, stopFee: extra };
+    /* The ZIP Google gave for the far end, added as its own part so the zone
+       table can match it even when the address text has no ZIP in it. */
+    var farZip = String((puSAN ? this.state.dropoffZip : this.state.pickupZip) || '').replace(/[^0-9]/g, '').slice(0, 5);
 
     /* The non-airport endpoint decides the zone — but a stop can override it.
        Real lead #59: SAN → stop in 92104 → a Downtown hotel. Pricing only the
@@ -1197,8 +1202,8 @@ window.WIZ = {
        North Park and back in. So we take the DEAREST zone among the far
        endpoint and every stop, then add the per-stop fee on top. A stop that
        is itself the airport is just a terminal swing and is skipped. */
-    var zone = this._zoneFor(puSAN ? dr : pu);
-    if (zone === null) return { custom: true, stops: stops.length, stopFee: extra };
+    var zone = this._zoneFor((puSAN ? dr : pu) + (farZip.length === 5 ? ', ' + farZip : ''));
+    if (zone === null) return { custom: true, airport: true, stops: stops.length, stopFee: extra };
 
     for (var s = 0; s < stops.length; s++) {
       if (isSAN(stops[s])) continue;
@@ -1206,7 +1211,7 @@ window.WIZ = {
       /* One unzonable stop makes the whole route unzonable: we'd rather quote
          it by hand than guess low. Same rule as the auto-quote, which sends
          "preparing your quote" instead of a price in this case. */
-      if (sz === null) return { custom: true, stops: stops.length, stopFee: extra };
+      if (sz === null) return { custom: true, airport: true, stops: stops.length, stopFee: extra };
       if (sz > zone) zone = sz;
     }
 
@@ -1263,7 +1268,11 @@ window.WIZ = {
           /* Stop fee rides on top of the hourly figure too, and after the $75
              floor — the floor is the price of the ride, not of the stops. */
           /* Several SUVs: each one drives the route and the stops; child seats are counted once. */
-          amount = (amount + (res.stopFee || 0)) * cars + (res.seatFee || 0);
+          /* An airport ride priced by drive time still has the night fee: +$20 for a
+             pickup from midnight to 4:59 AM (it was missing here — lead #439). */
+          var nightA = (res.airport && self._isNightTime(self.state.time)) ? self.NIGHT_FEE : 0;
+          if (nightA) res.nightFee = nightA;
+          amount = (amount + (res.stopFee || 0) + nightA) * cars + (res.seatFee || 0);
           self._lastFare = amount;
           txt('fareEstLabel', d.fareTimeLabel);
           txt('fareEstAmount', '~$' + amount);
@@ -1715,8 +1724,11 @@ window.WIZ = {
       var px = el('passengers'); if (px && px.value) this.state.passengers = px.value;
     }
     if (step === 1) {
-      var pu = el('pickup');   if (pu  && pu.value)  this.state.pickup  = pu.value;
-      var dr = el('dropoff');  if (dr  && dr.value)  this.state.dropoff = dr.value;
+      /* Only for text that was typed or autofilled. An address picked from the
+         suggestions is already in state in full (with its ZIP); the field may
+         show Google's shorter text, and copying that back lost the zone (#439). */
+      var pu = el('pickup');   if (pu  && pu.value && !this.state.pickupLoc)  this.state.pickup  = pu.value;
+      var dr = el('dropoff');  if (dr  && dr.value && !this.state.dropoffLoc) this.state.dropoff = dr.value;
     }
     if (step === 2) {
       var n = el('clientName');  if (n && n.value)  this.state.name  = n.value;
@@ -1988,9 +2000,11 @@ window.WIZ = {
       flight:      '',
       pickup:      '',
       pickupLoc:   null,
+      pickupZip:   '',
       stops:       [],
       dropoff:     '',
       dropoffLoc:  null,
+      dropoffZip:  '',
       name:        '',
       phone:       '',
       email:       '',
@@ -2110,7 +2124,7 @@ function acOptions() {
       new google.maps.LatLng(SOCAL_BOUNDS.north, SOCAL_BOUNDS.east)
     ),
     strictBounds: true,
-    fields: ['formatted_address', 'name', 'geometry'],
+    fields: ['formatted_address', 'name', 'geometry', 'address_components'],
     types: ['establishment', 'geocode']
   };
 }
@@ -2137,8 +2151,20 @@ window.initPlaces = function() {
         return;
       }
       WIZ.clearOutOfArea(id);
-      if (id === 'pickup')  { WIZ.state.pickup  = val; WIZ.state.pickupLoc  = loc; WIZ.clearErr('pickup', input); }
-      if (id === 'dropoff') { WIZ.state.dropoff = val; WIZ.state.dropoffLoc = loc; WIZ.clearErr('dropoff', input); }
+      /* The ZIP decides the zone for addresses that say only "San Diego, CA".
+         Real lead #439 (2026-12-16): 10303 Caminito Aralia is Scripps Ranch,
+         92131, $110 — but the field kept Google's short suggestion text with
+         no ZIP, the next step copied that text over the full address, the
+         zone was lost and the customer was shown the $75 drive-time floor.
+         So: keep the ZIP on its own, and write the full address back into
+         the field so the field and the estimate always read the same thing. */
+      var zip = '';
+      (p.address_components || []).forEach(function(c) {
+        if (c.types && c.types.indexOf('postal_code') !== -1) zip = c.short_name || c.long_name || '';
+      });
+      input.value = val;
+      if (id === 'pickup')  { WIZ.state.pickup  = val; WIZ.state.pickupLoc  = loc; WIZ.state.pickupZip  = zip; WIZ.clearErr('pickup', input); }
+      if (id === 'dropoff') { WIZ.state.dropoff = val; WIZ.state.dropoffLoc = loc; WIZ.state.dropoffZip = zip; WIZ.clearErr('dropoff', input); }
       /* Picking "LAX" from the dropdown lands here, not on the input's
          oninput — so the round-trip option has to be re-checked here too, or
          it would never appear for the people who use the autocomplete. */
