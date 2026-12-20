@@ -6,4 +6,7 @@ Allow: /
 # Not in sitemap.xml either.
 Disallow: /ads-media/
 
+# Scroll-motion prototype frames (motion-preview.html is noindex and unlinked).
+Disallow: /motion/
+
 Sitemap: https://pacificeliterides.com/sitemap.xml
