@@ -7,12 +7,12 @@ import re, hashlib
 
 SCENES = [
     # id, key frame for the static fallback, kicker, title, subtitle
-    ('s1', 39, None, 'Your chauffeur is here', 'Black Escalade or similar'),
-    ('s2', 39, '02 &middot; Welcome', 'Step inside', 'Leather, quiet, spotless'),
-    ('s3', 24, '03 &middot; Details', 'Every detail ready', 'Water, chargers, child seats'),
-    ('s4', 39, '04 &middot; Luggage', 'Room for everyone', 'Up to 6 guests &amp; luggage'),
-    ('s5', 39, '05 &middot; Your flight', 'We track your flight', '60 min free waiting'),
-    ('s6', 20, '06 &middot; Price', 'Flat rate. No surge.', 'SAN from $60 &middot; LAX $375'),
+    ('s1', 31, None, 'Your chauffeur is here', 'Black Escalade or similar'),
+    ('s2', 31, '02 &middot; Welcome', 'Step inside', 'Leather, quiet, spotless'),
+    ('s3', 18, '03 &middot; Details', 'Every detail ready', 'Water, chargers, child seats'),
+    ('s4', 31, '04 &middot; Luggage', 'Room for everyone', 'Up to 6 guests &amp; luggage'),
+    ('s5', 31, '05 &middot; Your flight', 'We track your flight', '60 min free waiting'),
+    ('s6', 16, '06 &middot; Price', 'Flat rate. No surge.', 'SAN from $60 &middot; LAX $375'),
 ]
 DOT_LABELS = ['Arrival', 'Step inside', 'Details', 'Luggage', 'Flight tracking', 'Flat rate', 'Book']
 
@@ -48,8 +48,7 @@ def section():
     statics = ''
     for i, (sid, kf, k, t, s) in enumerate(SCENES):
         statics += (f'<div class="motion-static-scene"><picture>'
-                    f'<source media="(orientation: portrait)" srcset="motion/m/{sid}/{kf:02d}.webp">'
-                    f'<img src="motion/d/{sid}/{kf:02d}.webp" alt="" loading="{"eager" if i == 0 else "lazy"}" decoding="async">'
+                    f'<img src="motion/f/{sid}/{kf:02d}.webp" alt="" loading="{"eager" if i == 0 else "lazy"}" decoding="async">'
                     f'</picture><div class="motion-shade"></div>'
                     f'<div class="motion-copy">{copy_block(i, k, t, s, static=True)}</div></div>')
     return f'''<!-- ══════════════════════════ MOTION HERO (prototype) ══════════════════════════ -->
@@ -62,7 +61,8 @@ def section():
     <div class="motion-final"><div>{final_block()}</div></div>
     <nav class="motion-dots" aria-label="Scenes">{dots}</nav>
     <div class="motion-price"><span><strong>SAN</strong> from $60 &middot; <strong>LAX</strong> $375</span><a href="booking.html" class="btn btn-primary" data-cta="book-motion-chip">Book Now</a></div>
-    <div class="motion-hint">Scroll</div>
+    <div class="motion-progress" aria-hidden="true"><span></span></div>
+    <button class="motion-cue" type="button" aria-label="Scroll down to start">Scroll down<span class="motion-cue-arrows" aria-hidden="true"><i></i><i></i></span><small>to ride along</small></button>
   </div>
   <div class="motion-static">{statics}<div class="motion-static-final">{final_block()}</div></div>
 </section>
@@ -82,8 +82,7 @@ def main():
     s = re.sub(r'\s*<meta name="apple-itunes-app"[^>]*>', '', s)
     ver = {f: hashlib.md5(open(f'motion/motion.{f}', 'rb').read()).hexdigest()[:8] for f in ('css', 'js')}
     head_add = ('\n  <meta name="robots" content="noindex, nofollow"/>'
-                '\n  <link rel="preload" as="image" href="motion/m/s1/00.webp" media="(orientation: portrait)"/>'
-                '\n  <link rel="preload" as="image" href="motion/d/s1/00.webp" media="(orientation: landscape)"/>'
+                '\n  <link rel="preload" as="image" href="motion/f/s1/00.webp"/>'
                 f'\n  <link rel="stylesheet" href="motion/motion.css?v={ver["css"]}"/>\n</head>')
     s = s.replace('</head>', head_add, 1)
     # hero -> motion section

@@ -64,14 +64,39 @@
 .motion-price strong { color: var(--white); font-weight: 600; }
 .motion-price .btn { padding: 12px 22px; font-size: 13px; }
 
-.motion-hint {
-  position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
-  font-family: var(--font-body); font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
-  color: rgba(248,244,238,.7); display: flex; flex-direction: column; align-items: center; gap: 10px;
-  transition: opacity .4s;
+/* "Scroll" cue: big and obvious on the first screen, tap = go to the next scene */
+.motion-cue {
+  position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 14px 24px 12px; border-radius: 16px;
+  background: rgba(8,8,8,.55); border: 1px solid rgba(201,168,76,.7);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: var(--white); font-family: var(--font-body); font-size: 13px; font-weight: 600;
+  letter-spacing: 2.5px; text-transform: uppercase; cursor: pointer;
+  transition: opacity .4s var(--ease), transform .4s var(--ease);
+  animation: motionCueIn .8s var(--ease) .4s both;
 }
-.motion-hint::after { content: ""; width: 1px; height: 34px; background: linear-gradient(var(--gold), transparent); animation: motionHint 1.8s ease-in-out infinite; }
-@keyframes motionHint { 0%,100% { transform: scaleY(.4); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } }
+.motion-cue small { font-size: 11px; font-weight: 400; letter-spacing: .5px; text-transform: none; color: var(--white-soft); }
+.motion-cue-arrows { display: flex; flex-direction: column; align-items: center; height: 26px; }
+.motion-cue-arrows i {
+  display: block; width: 12px; height: 12px; margin-top: -4px;
+  border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: rotate(45deg);
+  animation: motionArrow 1.4s ease-in-out infinite;
+}
+.motion-cue-arrows i:nth-child(2) { animation-delay: .18s; }
+/* the entrance animation would hold opacity at 1, so it is switched off when the cue leaves */
+.motion-cue.is-gone { animation: none; opacity: 0; transform: translate(-50%, -30%); pointer-events: none; }
+@keyframes motionArrow { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+@keyframes motionCueIn { from { opacity: 0; transform: translate(-50%, -30%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+
+/* Progress line under the header: shows this is a short story with an end */
+.motion-progress {
+  position: absolute; left: 0; right: 0; top: var(--nav-h, 72px); height: 2px; z-index: 3;
+  background: rgba(248,244,238,.12);
+}
+.motion-progress span {
+  display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left;
+}
 
 /* Final card: not video. Book + App Store + phone */
 .motion-final {
@@ -103,7 +128,7 @@
 .motion.is-panel .motion-shade { background: linear-gradient(to bottom, rgba(8,8,8,.6) 0%, rgba(8,8,8,0) 16%); }
 .motion.is-panel .motion-copy { right: calc(var(--panel-w, 50vw) + 40px); max-width: 640px; bottom: calc(clamp(120px, 18vh, 200px) + var(--cookie-lift, 0px)); }
 .motion.is-panel .motion-price { right: auto; left: clamp(20px, 5vw, 72px); bottom: calc(clamp(40px, 7vh, 72px) + var(--cookie-lift, 0px)); transition: bottom .3s var(--ease); }
-.motion.is-panel .motion-hint { left: calc((100% - var(--panel-w, 50vw)) / 2); }
+.motion.is-panel .motion-cue { left: calc((100% - var(--panel-w, 50vw)) / 2); top: 27%; }
 
 @media (max-width: 768px) {
   .motion-shade {
@@ -113,7 +138,7 @@
   }
   .motion-price { display: none; }
   .motion-copy { right: 44px; bottom: calc(108px + env(safe-area-inset-bottom) + var(--cookie-lift, 0px)); }
-  .motion-hint { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .motion-cue { top: 38%; }
   .motion-dots { gap: 12px; }
   .motion-static-scene .motion-copy { bottom: 40px; }
 }
