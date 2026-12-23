@@ -339,12 +339,12 @@ window.initPlaces = function() {
     try { narrow = window.matchMedia('(max-width: 600px)').matches; } catch (e) {}
     var t = es
       ? { msg: narrow
-            ? 'Cookies de Google Analytics y Ads. No vendemos sus datos.'
-            : 'Usamos cookies de Google Analytics y Google Ads para medir visitas y anuncios. No vendemos sus datos.',
+            ? 'Cookies de análisis y anuncios; Aceptar también graba la visita. No vendemos sus datos.'
+            : 'Usamos cookies de Google Analytics, Google Ads y PostHog para medir visitas y anuncios. Si acepta, PostHog también graba cómo navega (los datos que escribe quedan ocultos). No vendemos sus datos.',
           more: 'Política de cookies', ok: 'Aceptar', no: 'Rechazar' }
       : { msg: narrow
-            ? 'Google Analytics and Ads cookies. We never sell your data.'
-            : 'We use Google Analytics and Google Ads cookies to measure visits and ad performance. We never sell your data.',
+            ? 'Analytics and ads cookies; Accept also records your visit. We never sell your data.'
+            : 'We use Google Analytics, Google Ads and PostHog cookies to measure visits and ad performance. If you accept, PostHog also records how you use the site (anything you type stays hidden). We never sell your data.',
           more: 'Cookie Policy', ok: 'Accept', no: 'Decline' };
 
     if (!document.getElementById('perCookieCss')) {

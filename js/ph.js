@@ -40,6 +40,18 @@
       autocapture: false,
       capture_dead_clicks: false,
       disable_surveys: true,
+      /* Session replay is NOT started here. It starts only after an explicit
+         "Accept" on the cookie banner (see replay() below). When it runs,
+         everything typed into fields is masked, and so is the Google address
+         suggestion list and anything marked .ph-no-capture. */
+      /* The site logs a rejected Supabase insert to the console, and that
+         error text can echo the lead's values, so console logs never go
+         into a recording. */
+      enable_recording_console_log: false,
+      session_recording: {
+        maskAllInputs: true,
+        maskTextSelector: '.pac-container, .pac-item, .ph-no-capture'
+      },
       before_send: function (ev) {
         /* Any URL-valued property ($current_url, $session_entry_url,
            $referrer, initial_* in $set/$set_once …) loses its query string,
@@ -58,14 +70,27 @@
     });
   }
 
+  function accepted() {
+    var c = null; try { c = localStorage.getItem('per_cookie_consent'); } catch (e) {}
+    return c === 'granted' && navigator.globalPrivacyControl !== true;
+  }
+  function replay(on) {
+    try {
+      if (on) window.posthog.startSessionRecording();
+      else window.posthog.stopSessionRecording();
+    } catch (e) {}
+  }
+
   /* Public, tiny API for the rest of the site. track() is a no-op when the
      visitor declined, so callers never need to check consent themselves. */
   window.PER_PH = {
     load: function () {
       start();
       try { if (window.posthog && window.posthog.has_opted_out_capturing && window.posthog.has_opted_out_capturing()) window.posthog.opt_in_capturing(); } catch (e) {}
+      if (accepted()) replay(true);
     },
     revoke: function () {
+      replay(false);
       try { if (window.posthog && window.posthog.opt_out_capturing) window.posthog.opt_out_capturing(); } catch (e) {}
     },
     track: function (name, props, opts) {
@@ -74,7 +99,7 @@
     }
   };
 
-  if (!denied()) start();
+  if (!denied()) { start(); if (accepted()) replay(true); }
 
   /* Contact clicks, on every page, from one listener. data-cta says which
      button (e.g. "call-hero", "app-footer"); nothing else about the visitor. */
