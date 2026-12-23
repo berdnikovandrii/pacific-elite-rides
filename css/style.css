@@ -253,7 +253,7 @@ h1, h2, h3 { font-family: var(--font-head); line-height: 1.12; }
 
 /* ===== HERO ===== */
 .hero {
-  position: relative; min-height: 100vh;
+  position: relative; min-height: 100vh; min-height: 100svh;
   display: flex; align-items: center;
   overflow: hidden;
 }
@@ -976,7 +976,7 @@ body.menu-open .float-book { visibility: hidden; }
 .booking-page {
   padding-top: 110px;
   padding-bottom: var(--section-py);
-  min-height: 100vh;
+  min-height: 100vh; min-height: 100svh;
 }
 .booking-layout {
   display: grid;
@@ -1205,7 +1205,7 @@ body.menu-open .float-book { visibility: hidden; }
 @keyframes wizFade  { from { opacity: 0; } to { opacity: 1; } }
 
 .wiz-page {
-  min-height: 100vh;
+  min-height: 100vh; min-height: 100svh;
   background: radial-gradient(ellipse 100% 60% at 50% 0%, #1e190e 0%, #0d0c0a 60%);
   display: flex;
   justify-content: center;
@@ -1285,7 +1285,7 @@ body.menu-open .float-book { visibility: hidden; }
   display: flex; flex-direction: column; gap: 5px; text-align: left;
   padding: 16px; border-radius: 11px; cursor: pointer;
   background: rgba(255,255,255,.055); border: 1px solid rgba(201,164,74,0.25);
-  font-family: var(--font-body); transition: all .18s;
+  font-family: var(--font-body); transition: border-color .18s, background-color .18s, box-shadow .18s, color .18s;
 }
 .svc-card:hover { border-color: var(--gold); background: rgba(255,255,255,.09); }
 .svc-card.selected { background: rgba(201,164,74,0.14); border-color: var(--gold); }
@@ -1428,7 +1428,7 @@ input[type=time].wiz-input::-webkit-calendar-picker-indicator {
   display: flex; flex-direction: column; gap: 6px; text-align: left;
   padding: 18px; border-radius: 11px; cursor: pointer;
   background: rgba(255,255,255,.055); border: 1px solid rgba(201,164,74,0.25);
-  font-family: var(--font-body); transition: all .18s;
+  font-family: var(--font-body); transition: border-color .18s, background-color .18s, box-shadow .18s, color .18s;
 }
 .wiz-pay-card:hover { border-color: var(--gold); background: rgba(255,255,255,.09); }
 .wiz-pay-card.selected { background: rgba(201,164,74,0.14); border-color: var(--gold); }
@@ -1522,7 +1522,8 @@ input[type=time].wiz-input::-webkit-calendar-picker-indicator {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .ticker-track, .scroll-line { animation: none !important; }
 }
 
 /* ── FLEET GALLERY LIGHTBOX ─────────────────────────────── */
@@ -1833,3 +1834,9 @@ input[type=time].wiz-input::-webkit-calendar-picker-indicator {
 /* Home hero: the small gold line is the H1 ("Black Car Service in San Diego"); the big tagline is a <p>. */
 h1.hero-badge { font-family: var(--font-body); line-height: normal; margin-top: 0; }
 p.hero-h1 { font-family: var(--font-head); }
+
+/* ── Typography polish (2026-12-23): even heading lines, no orphan words,
+   equal-width digits so price columns line up. ── */
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.price-num, .service-num, .hero-trust-num, .about-stat-num, .rate-price { font-variant-numeric: tabular-nums; }
