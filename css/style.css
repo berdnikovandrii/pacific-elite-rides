@@ -1840,3 +1840,31 @@ p.hero-h1 { font-family: var(--font-head); }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 .price-num, .service-num, .hero-trust-num, .about-stat-num, .rate-price { font-variant-numeric: tabular-nums; }
+
+/* ═══ UNSLOP DRAFT (branch unslop-draft, not published) ═══
+   Polish mode: same brand, sections and order. Quieter chrome so the photos
+   and the prices carry the page. */
+/* Services: no big faded numbers, icon without the gold tile, price as text */
+.service-num { display: none; }
+.service-icon { width: auto; height: auto; background: none; border: 0; border-radius: 0; justify-content: flex-start; margin-bottom: 12px; }
+.service-card { padding: 32px 24px; }
+.service-card::before { display: none; }
+.service-price { background: none; border: 0; padding: 0; border-radius: 0; font-size: 14px; letter-spacing: 0; color: var(--white); font-variant-numeric: tabular-nums; }
+/* Steps: plain numerals instead of glowing gold discs, read left to right */
+.steps::before { display: none; }
+.step { text-align: left; padding-top: 16px; border-top: 1px solid rgba(201,168,76,0.18); }
+.step-num { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; color: var(--gold); justify-content: flex-start; font-size: 1.5rem; font-weight: 400; margin: 0 0 8px; }
+/* Fleet: features as one quiet line, not chips */
+.fleet-tags { gap: 0; }
+.fleet-tag { background: none; border: 0; padding: 0; border-radius: 0; font-size: 13px; color: var(--gray); }
+.fleet-tag + .fleet-tag::before { content: "\00B7"; margin: 0 8px; color: rgba(201,168,76,0.5); }
+/* Long paragraphs read from the left on phones */
+@media (max-width: 768px) {
+  .page-hero-inner { text-align: left; }
+  .page-hero-inner .label { justify-content: flex-start !important; }
+  .page-hero-inner .body-lg { margin-left: 0 !important; }
+  .page-hero-inner .cta-actions { justify-content: flex-start !important; align-items: flex-start !important; }
+  .black-car-intro .reveal { text-align: left !important; }
+}
+/* Hero: one button, phone as a quiet link next to it */
+.hero-call-link { display: inline-block; margin-top: 16px; color: var(--white-soft); font-size: 15px; border-bottom: 1px solid rgba(201,168,76,0.35); }
