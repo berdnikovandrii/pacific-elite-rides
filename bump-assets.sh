@@ -27,6 +27,7 @@ hash_of() {
 
 CSS_V="$(hash_of css/style.css)"
 JS_V="$(hash_of js/main.js)"
+PH_V="$(hash_of js/ph.js)"
 
 echo "css/style.css -> v=$CSS_V"
 echo "js/main.js    -> v=$JS_V"
@@ -39,6 +40,7 @@ for f in *.html blog/*.html; do
   perl -0pi -e "
     s{(href=\")((?:\.\./)?css/style\.css)(\?v=[0-9a-f]+)?(\")}{\$1\$2?v=$CSS_V\$4}g;
     s{(src=\")((?:\.\./)?js/main\.js)(\?v=[0-9a-f]+)?(\")}{\$1\$2?v=$JS_V\$4}g;
+    s{(src=\")((?:\.\./)?js/ph\.js)(\?v=[0-9a-f]+)?(\")}{\$1\$2?v=$PH_V\$4}g;
   " "$f"
   if [ "$before" != "$(cat "$f")" ]; then
     changed=$((changed+1))

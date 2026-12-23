@@ -28,6 +28,7 @@
     gtag('config', 'G-MRH0C5ZBF1');
   </script>
 <meta name="apple-itunes-app" content="app-id=6833778131">
+<script src="js/ph.js?v=14386be4"></script>
 </head>
 <body>
 
@@ -190,7 +191,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=ead628f7"></script>
+<script src="js/main.js?v=2bd104e5"></script>
 
 <!-- ── Google Ads conversion event for "Submit lead form" (SUBMIT_LEAD_FORM).
      Reaches Google Ads through the GA4 → Google Ads import (property
@@ -213,6 +214,11 @@
     if (typeof gtag === 'function') {
       gtag('event', 'conversion_event_submit_lead_form', { service: service });
     }
+    /* PostHog funnel end, same one-time gate as the Ads conversion. booking.html
+       redirects here without waiting for the database (fire-and-forget insert),
+       so this is "form passed validation and the lead was dispatched"; a
+       rejected insert shows up as booking_error {where:'leads_insert'}. */
+    if (window.PER_PH) window.PER_PH.track('booking_submitted', { service: service || null });
 
     /* Meta's Lead event rides the SAME gate, deliberately inside this block:
        one flag, read once, so the two platforms can never disagree about what

@@ -307,6 +307,8 @@ window.initPlaces = function() {
        stop one that is already running, and "Accept" has to start one that was
        held back. */
     if (window.PER_META) { granted ? window.PER_META.load() : window.PER_META.revoke(); }
+    /* PostHog (js/ph.js) follows the same choice. */
+    if (window.PER_PH) { granted ? window.PER_PH.load() : window.PER_PH.revoke(); }
     if (!granted) {
       // remove Google Analytics / Ads / Meta cookies already set on this domain
       document.cookie.split(';').forEach(function (c) {

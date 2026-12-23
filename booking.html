@@ -31,6 +31,7 @@
     // gtag('config', 'AW-XXXXXXXXX');
   </script>
 <meta name="apple-itunes-app" content="app-id=6833778131">
+<script src="js/ph.js?v=14386be4"></script>
 </head>
 <body>
 
@@ -428,7 +429,7 @@
 <!-- External SDKs (replace YOUR_* placeholders with real keys) -->
 <!-- ─────────────────────────────────────────────────────────── -->
 <!-- EmailJS SDK removed 2026-09-30: sending goes through the REST endpoint with keepalive -->
-<script src="js/main.js?v=ead628f7"></script>
+<script src="js/main.js?v=2bd104e5"></script>
 
 <!-- ─────────────────────────────────────────────────────────── -->
 <!-- WIZ STATE MACHINE                                          -->
@@ -1739,14 +1740,46 @@ window.WIZ = {
     }
   },
 
+  /* PostHog funnel (js/ph.js). Only service type, round trip, zone kind and
+     price go out — never name, phone, email, addresses or flight number. */
+  track: function(name, props) {
+    if (window.PER_PH) window.PER_PH.track(name, props || {});
+  },
+  trackErrors: function(step, errors) {
+    var keys = Object.keys(errors);
+    this.track('booking_error', {
+      step: step + 1,
+      fields: keys.join(','),
+      reasons: keys.map(function(k) { return k + ':' + errors[k]; }).join(',')
+    });
+  },
+  trackStepDone: function(step) {
+    var s = this.state;
+    if (step === 0) {
+      this.track('booking_step1_done', { service: s.serviceType || null, round_trip: !!s.roundTrip });
+    } else if (step === 1) {
+      var res = null; try { res = this.estimateFare(); } catch (e) {}
+      var custom = !res || !!res.custom || typeof this._lastFare !== 'number';
+      this.track('booking_step2_done', {
+        service: s.serviceType || null,
+        zone: !res ? 'none' : (res.custom ? 'custom' : (res.kind || res.rtKind || 'other')),
+        price: custom ? null : this._lastFare,
+        custom_quote: custom,
+        stops: (s.stops || []).filter(Boolean).length
+      });
+    }
+  },
+
   next: function() {
     var step = this.state.step;
     this.syncStep(step);
     var errors = this.validateStep(step);
     if (Object.keys(errors).length) {
       this.applyErrors(errors);
+      this.trackErrors(step, errors);
       return;
     }
+    this.trackStepDone(step);
     this.state.errors = {};
     if (step < 2) {
       this.state.step = step + 1;
@@ -1774,6 +1807,7 @@ window.WIZ = {
       if (Object.keys(errors).length) {
         this.goToStep(i);
         this.applyErrors(errors);
+        this.trackErrors(i, errors);
         return;
       }
     }
@@ -1949,6 +1983,8 @@ window.WIZ = {
             r.text().then(function(t) {
               console.error('Supabase lead insert rejected:', r.status, t);
             });
+            /* Best effort: the page may already be on its way to thank-you. */
+            if (window.PER_PH) window.PER_PH.track('booking_error', { step: 3, where: 'leads_insert', code: r.status }, { transport: 'sendBeacon' });
           }
         }).catch(function(err) {
           console.error('Supabase lead insert failed:', err);
@@ -2076,6 +2112,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   WIZ.render(0);
+  WIZ.track('booking_opened', { service_preset: WIZ.state.serviceType || null });
 
   // Set min date to today
   var dateInput = document.getElementById('rideDate');
