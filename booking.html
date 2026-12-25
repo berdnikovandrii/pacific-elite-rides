@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=b8825537">
+  <link rel="stylesheet" href="css/style.css?v=f29e5bc4">
   <!-- Google tag (gtag.js) — replace G-MRH0C5ZBF1 with your real GA4 Measurement ID (analytics.google.com).
        Once you have a Google Ads account, uncomment the AW- line below with your real Ads ID. -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-MRH0C5ZBF1"></script>
@@ -268,19 +268,6 @@
           <details class="wiz-more">
             <summary id="moreOptions">More options</summary>
             <div class="wiz-more-body">
-              <div class="wiz-field">
-                <label class="wiz-label" id="lVehicle">Vehicle Preference</label>
-                <div class="wiz-select-wrap">
-                  <select id="vehicle" class="wiz-input" onchange="WIZ.state.vehicle=this.value">
-                    <option value="Escalade" data-en="Cadillac Escalade ESV (recommended)" data-es="Cadillac Escalade ESV (recomendado)">Cadillac Escalade ESV (recommended)</option>
-                    <option value="Any" data-en="Any Available" data-es="Cualquier veh&iacute;culo">Any Available</option>
-                    <option value="Suburban" data-en="Chevrolet Suburban" data-es="Chevrolet Suburban">Chevrolet Suburban</option>
-                    <option value="Sprinter Party Bus" data-en="Sprinter Party Bus ($180/hr)" data-es="Sprinter Party Bus ($180/hr)">Sprinter Party Bus ($180/hr)</option>
-                    <option value="Maybach" data-en="Mercedes-Maybach S-Class ($280/hr)" data-es="Mercedes-Maybach Clase S ($280/hr)">Mercedes-Maybach S-Class ($280/hr)</option>
-                  </select>
-                  <span class="wiz-chev">&#9662;</span>
-                </div>
-              </div>
               <div class="wiz-field" id="flightWrap">
                 <label class="wiz-label" id="lFlight">Flight Number <span style="opacity:.5;font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
                 <input type="text" id="flight" class="wiz-input" placeholder="e.g. UA 1234" oninput="WIZ.state.flight=this.value">
@@ -332,6 +319,16 @@
               <span class="fare-est-amount" id="fareEstAmount">&mdash;</span>
             </div>
             <p class="fare-est-note" id="fareEstNote">All-inclusive &middot; SUV up to 6 &middot; no surge</p>
+            <!-- Black SUV / Escalade / VIP (Andrii 20.12 + 23.12 + 25.12) -->
+            <div class="tier-wrap" id="tierWrap" style="display:none">
+              <div class="tier-list" id="tierList" role="radiogroup"></div>
+              <label class="mg-row" id="mgWrap" style="display:none">
+                <input type="checkbox" id="meetGreet" onchange="WIZ.state.meetGreet=this.checked;WIZ.updateEstimate()">
+                <span id="mgLabel">Meet &amp; greet at baggage claim with a name sign · +$25</span>
+              </label>
+              <p class="tier-note" id="tierNote">Escalade and VIP are confirmed by dispatch.</p>
+            </div>
+            <p class="tier-note" id="partyLine"></p>
           </div>
 
           <div class="wiz-nav">
@@ -534,8 +531,13 @@ var DICT = {
     fareSuvs: '{n} SUVs for {p} passengers',
     fareSprinter: 'Sprinter Party Bus · $180/hr · 4 hr minimum · confirmed within 15 min',
     fareGroupLarge: 'Group of 15+ · we put together the right vehicles · confirmed within 15 min',
+    partyLine: 'Party bus or a group of 15+? <a href="sms:+16193945340" style="color:var(--gold)">Text us</a>',
+    tierNames: { 'Black SUV': 'Black SUV', 'Escalade': 'Escalade', 'VIP': 'VIP' },
+    tierDesc: { 'Black SUV': 'Suburban, Yukon or similar', 'Escalade': 'Cadillac Escalade', 'VIP': 'Escalade · owner drives · water, chargers · name-sign meet &amp; greet at the airport' },
+    tierNote: 'Escalade and VIP are confirmed by dispatch.',
+    mgLabel: 'Meet & greet at baggage claim with a name sign · +${p}',
     errOutOfArea: 'We serve Southern California only',
-    moreOptions: 'More options — vehicle, flight number',
+    moreOptions: 'More options — flight number',
     notesOptional:  '(optional)',
     smsConsent: 'Text me about this booking (quote, confirmation, driver details and ride updates) from Pacific Elite Rides at the number above. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Optional &mdash; not required to book. <a href="privacy.html#sms" target="_blank" style="color:var(--gold)">Privacy</a> &middot; <a href="terms.html#sms" target="_blank" style="color:var(--gold)">Terms</a>',
     services: [
@@ -647,8 +649,13 @@ var DICT = {
     fareSuvs: '{n} SUV para {p} pasajeros',
     fareSprinter: 'Sprinter Party Bus · $180/h · mínimo 4 h · confirmada en 15 min',
     fareGroupLarge: 'Grupo de 15+ · organizamos los vehículos adecuados · confirmada en 15 min',
+    partyLine: '¿Party bus o un grupo de 15+? <a href="sms:+16193945340" style="color:var(--gold)">Escríbanos</a>',
+    tierNames: { 'Black SUV': 'SUV negra', 'Escalade': 'Escalade', 'VIP': 'VIP' },
+    tierDesc: { 'Black SUV': 'Suburban, Yukon o similar', 'Escalade': 'Cadillac Escalade', 'VIP': 'Escalade · conduce el dueño · agua, cargadores · recepción con letrero en el aeropuerto' },
+    tierNote: 'La Escalade y el VIP los confirma el despacho.',
+    mgLabel: 'Recepción en el área de equipaje con letrero · +${p}',
     errOutOfArea: 'Solo servimos el sur de California',
-    moreOptions: 'Más opciones — vehículo, número de vuelo',
+    moreOptions: 'Más opciones — número de vuelo',
     notesOptional:  '(opcional)',
     smsConsent: 'Envíenme mensajes de texto sobre esta reserva (cotización, confirmación, datos del chofer y avisos del viaje) de Pacific Elite Rides al número indicado. La frecuencia varía. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para cancelar, HELP para ayuda. Opcional &mdash; no es necesario para reservar. <a href="privacy.html#sms" target="_blank" style="color:var(--gold)">Privacidad</a> &middot; <a href="terms.html#sms" target="_blank" style="color:var(--gold)">Términos</a>',
     services: [
@@ -680,7 +687,9 @@ window.WIZ = {
     step:        0,
     submitted:   false,
     serviceType: '',
-    vehicle:     'Escalade',
+    vehicle:     'Black SUV',
+    tier:        'Black SUV',
+    meetGreet:   false,
     date:        todayISO(),
     time:        '',
     roundTrip:   false,
@@ -758,7 +767,6 @@ window.WIZ = {
     txt('lDate', d.lDate); txt('lTime', d.lTime); txt('lPax', d.lPax); txt('lSeats', d.lSeats);
     txt('lRT', d.lRT); txt('lRTsub', d.lRTsub);
     txt('lRetDate', d.lRetDate); txt('lRetTime', d.lRetTime);
-    txt('lVehicle', d.lVehicle);
     txt('moreOptions', d.moreOptions);
     var lf = el('lFlight');
     if (lf) lf.innerHTML = d.lFlight + ' <span style="opacity:.5;font-weight:400;text-transform:none;letter-spacing:0">' + d.flightOptional + '</span>';
@@ -820,7 +828,6 @@ window.WIZ = {
     if (el('passengers')) el('passengers').value = String(this.paxCount()); /* an old saved "8+" becomes 8 */
     this.syncGroup();
     if (el('seats'))      el('seats').value      = String(s.seats || 0);
-    if (el('vehicle'))    el('vehicle').value    = s.vehicle;
     if (el('flight'))     el('flight').value     = s.flight;
 
     document.querySelectorAll('option[data-en]').forEach(function(opt) {
@@ -930,6 +937,10 @@ window.WIZ = {
   _zoneFor: function(text) {
     var other = String(text || '').toLowerCase();
     if (!other.trim()) return null;
+    /* Legoland, the Legoland Hotel and the Castle Hotel: $135, below the rest
+       of Carlsbad (Andrii 02.12). Checked on the raw text, before the street
+       part is dropped, so "1 Legoland Dr, Carlsbad" is caught too. */
+    if (/\blegoland\b|\bcastle hotel\b/.test(other)) return 135;
 
     /* Street names used to leak into the zone lookup. Real lead #53:
        "1163 Via Vista Dr, Riverside" matched \bvista\b and quoted $130
@@ -980,7 +991,10 @@ window.WIZ = {
       { price: 80,  re: /\blogan heights\b|\bbarrio logan\b|\bencanto\b|\bparadise hills\b|\b9211[34]\b|\b92139\b/ },
       { price: 95,  re: /\btierrasanta\b|\bmcas miramar\b|\b92124\b|\b92145\b/ },
       { price: 90,  re: /\bla jolla\b|\butc\b|\buniversity city\b|\btorrey pines\b|\bbird rock\b|\b9203[78]\b|\b92122\b|\b92121\b/ },
-      { price: 95,  re: /\bdel mar\b|\bcarmel valley\b|\btorrey hills\b|\b92014\b|\b92130\b/ },
+      /* 2027 North County prices (Andrii 02.12 / 08.12 / 11.12, claude/pricing-2027.md),
+         live from 01.01.2027. Same rows must be in the CRM (src/lib/pricing.ts),
+         the auto-quote and Ava. */
+      { price: 110, re: /\bdel mar\b|\bcarmel valley\b|\btorrey hills\b|\b92014\b|\b92130\b/ },
       { price: 110, re: /\bmira mesa\b|\bsorrento valley\b|\bsorrento mesa\b|\bscripps ranch\b|\b92126\b|\b92131\b/ },
       { price: 115, re: /\brancho bernardo\b|\brancho pe(n|ñ)asquitos\b|\b4s ranch\b|\bcarmel mountain\b|\bsabre springs\b|\b9212[789]\b/ },
       { price: 95,  re: /\bpoway\b|\b92064\b/ },
@@ -990,10 +1004,12 @@ window.WIZ = {
       { price: 85,  re: /\beastlake\b|\botay ranch\b|\b9191[345]\b/ },
       { price: 75,  re: /\bnational city\b|\bchula vista\b|\bbonita\b|\b9191[01]\b|\b91950\b|\b91902\b/ },
       { price: 95,  re: /\bimperial beach\b|\bsan ysidro\b|\botay mesa\b|\bnestor\b|\b91932\b|\b92173\b|\b92154\b/ },
-      { price: 115, re: /\bcarlsbad\b|\bencinitas\b|\bsolana beach\b|\bcardiff\b|\bleucadia\b|\b9200[78]\b|\b92009\b|\b9201[01]\b|\b92024\b|\b92075\b/ },
-      { price: 120, re: /\bescondido\b|\b9202[5679]\b|\brancho santa fe\b|\bfairbanks ranch\b|\b92067\b|\b92091\b/ },
+      { price: 135, re: /\bencinitas\b|\bsolana beach\b|\bcardiff\b|\bleucadia\b|\b92007\b|\b92024\b|\b92075\b/ },
+      { price: 145, re: /\bcarlsbad\b|\b92008\b|\b92009\b|\b9201[01]\b/ },
+      { price: 140, re: /\bescondido\b|\b9202[5679]\b|\brancho santa fe\b|\bfairbanks ranch\b|\b92067\b|\b92091\b/ },
       { price: 135, re: /\bvalley center\b|\bpauma\b|\bharrah'?s\b|\b92082\b|\b92061\b/ },
-      { price: 130, re: /\boceanside\b|\bvista\b|\bsan marcos\b|\b9205[4678]\b|\b92069\b|\b92078\b|\b9208[134]\b/ },
+      { price: 145, re: /\bsan marcos\b|\b92069\b|\b92078\b|\b92096\b/ },
+      { price: 155, re: /\boceanside\b|\bvista\b|\b9205[4678]\b|\b9208[134]\b/ },
       { price: 150, re: /\bramona\b|\bfallbrook\b|\bbonsall\b|\bpala\b|\b92065\b|\b92028\b|\b92003\b|\b92059\b/ },
       { price: 195, re: /\btemecula\b|\bmurrieta\b|\bwildomar\b|\b9259[01234]\b|\b9256[23]\b/ },
       { price: 350, re: /\briverside\b|\bcorona\b|\b925[0-9]{2}\b|\b9287[89]\b|\b9288[01]\b/ }
@@ -1071,7 +1087,9 @@ window.WIZ = {
      when an address turns the ride into an airport ride. */
   syncGroup: function() {
     var d = DICT[this.state.lang] || DICT.en, n = this.paxCount(), air = this.isAirportTrip();
-    var canSprinter = n >= 7 && n <= 14 && !air;
+    /* The Sprinter Party Bus is no longer offered as a choice in the form
+       (Andrii 23.12): groups get SUVs, and a party bus is asked for by text. */
+    var canSprinter = false;
     this._sprinterDropped = !canSprinter && this.state.groupChoice === 'sprinter' && n >= 7 && n <= 14;
     if (!canSprinter && !this._sprinterDropped) this.state.groupChoice = 'suvs';
     var wrap = el('groupWrap');
@@ -1085,7 +1103,7 @@ window.WIZ = {
     var text = '';
     if (n >= 15) text = d.paxNoteLarge;
     else if (sprinter) text = d.paxNoteSprinter;
-    else if (n >= 8) text = d.paxNoteSuvs.replace('{n}', this.suvCount()) + (air ? ' ' + d.paxNoteNoSprinter : '');
+    else if (n >= 8) text = d.paxNoteSuvs.replace('{n}', this.suvCount());
     else if (n === 7) text = d.paxNoteSeven;
     var note = el('paxNote');
     if (note) { note.textContent = text; note.style.display = text ? '' : 'none'; }
@@ -1122,6 +1140,103 @@ window.WIZ = {
     if (cars > 1) return 'Group: ' + n + ' passengers — ' + cars + ' SUVs, the price shown on the site is for all ' + cars;
     if (n === 7) return 'Group: 7 passengers — one large SUV with 7 seats (needs a 7-seat car)';
     return '';
+  },
+
+  /* ── Black SUV / Escalade / VIP ─────────────────────────────
+     Andrii 20.12: Escalade = ride price +20%, rounded to $5, at least +$20 and
+     at most +$40; VIP = Escalade + $20 (the owner drives; water, chargers;
+     name-sign meet & greet when the pickup is at the airport). 23.12: all
+     three always shown, dispatch confirms Escalade and VIP; only for ordinary
+     one-way and round-trip rides up to 6 passengers. 25.12: on a round trip
+     the extra is charged for each way. Meet & greet on its own: +$25 per
+     airport pickup (SAN or LAX), included in VIP.
+     Same rule must be in the client app, the CRM, the auto-quote and Ava. */
+  TIERS: ['Black SUV', 'Escalade', 'VIP'],
+  VIP_EXTRA: 20,
+  MEET_GREET: 25,
+  escaladeExtra: function(oneWay) {
+    return Math.min(40, Math.max(20, Math.round(oneWay * 0.2 / 5) * 5));
+  },
+  tiersApply: function(res) {
+    if (!res || this.paxCount() > 6) return false;
+    if (this.HOURLY_SERVICES.indexOf(this.state.serviceType) !== -1) return false;
+    if (res.rtKind === 'event') return false;
+    return true;
+  },
+  /* Airport pickups in this booking: the outbound pickup, and on a round
+     trip the return pickup (which is at the drop-off). */
+  airportPickups: function() {
+    var re = /\bairport\b|\((san|lax)\)|\blax\b|los angeles international|world way/i;
+    var n = re.test(this.state.pickup || '') ? 1 : 0;
+    if (this.state.roundTrip && re.test(this.state.dropoff || '')) n++;
+    return n;
+  },
+  /* base = Black SUV total as shown; oneWay = the ride price one way, before
+     night and child-seat fees; legs = 1 or 2. Returns the three prices. */
+  tierPrices: function(base, oneWay, legs) {
+    var ex = this.escaladeExtra(oneWay) * legs;
+    var mg = this.airportPickups() * this.MEET_GREET;
+    return {
+      'Black SUV': base + (this.state.meetGreet ? mg : 0),
+      'Escalade':  base + ex + (this.state.meetGreet ? mg : 0),
+      'VIP':       base + ex + this.VIP_EXTRA * legs,
+      _mg: mg
+    };
+  },
+  /* Shows the three choices (or hides them) and returns the price of the one
+     picked, which is what the big number and the lead carry. */
+  renderTiers: function(d, res, base, oneWay, legs) {
+    var wrap = el('tierWrap');
+    if (!wrap) return base;
+    if (el('partyLine')) el('partyLine').innerHTML = d.partyLine;
+    if (!this.tiersApply(res) || typeof base !== 'number') {
+      wrap.style.display = 'none';
+      this.state.vehicle = 'Black SUV';
+      this._tierExtra = 0;
+      return base;
+    }
+    var p = this.tierPrices(base, oneWay, legs), self = this;
+    if (this.TIERS.indexOf(this.state.tier) === -1) this.state.tier = 'Black SUV';
+    el('tierList').innerHTML = this.TIERS.map(function(t) {
+      var on = self.state.tier === t;
+      return '<button type="button" class="tier-opt' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '"' +
+        ' onclick="WIZ.pickTier(\'' + t + '\')">' +
+        '<span class="tier-name">' + d.tierNames[t] + '</span>' +
+        '<span class="tier-desc">' + d.tierDesc[t] + '</span>' +
+        '<span class="tier-price">$' + p[t] + '</span></button>';
+    }).join('');
+    var mgWrap = el('mgWrap');
+    if (mgWrap) {
+      mgWrap.style.display = (p._mg > 0 && this.state.tier !== 'VIP') ? '' : 'none';
+      txt('mgLabel', d.mgLabel.replace('{p}', p._mg));
+      if (el('meetGreet')) el('meetGreet').checked = !!this.state.meetGreet;
+    }
+    txt('tierNote', d.tierNote);
+    wrap.style.display = '';
+    this.state.vehicle = this.state.tier;
+    this._tierExtra = p[this.state.tier] - p['Black SUV'];  /* the car only, not meet & greet */
+    return p[this.state.tier];
+  },
+  /* What goes into leads.vehicle: the option picked, or the service's own car. */
+  vehicleForLead: function() {
+    var svc = this.state.serviceType;
+    if (svc === 'Maybach VIP') return 'Maybach';
+    if (svc === 'Sprinter Van') return 'Sprinter Party Bus';
+    return this.state.vehicle || 'Black SUV';
+  },
+  pickTier: function(t) {
+    this.state.tier = t;
+    this.updateEstimate();
+  },
+  _tierExtra: 0,
+  /* One line for Andrii in the lead's notes. */
+  tierLine: function() {
+    var s = this.state, mg = this.airportPickups();
+    var parts = [];
+    if (s.vehicle === 'Escalade' || s.vehicle === 'VIP') parts.push('Vehicle option: ' + s.vehicle + ' (+$' + this._tierExtra + ' over Black SUV, confirm availability)');
+    if (s.vehicle === 'VIP') parts.push('VIP: owner drives, water & chargers' + (mg ? ', meet & greet with name sign' : ''));
+    else if (s.meetGreet && mg) parts.push('Meet & greet at baggage claim with a name sign (+$' + (mg * this.MEET_GREET) + ')');
+    return parts.join('\n');
   },
 
   estimateFare: function() {
@@ -1234,6 +1349,9 @@ window.WIZ = {
        quote — a custom trip stores no price rather than a stale one. */
     this._lastFare = null;
     if (!res) { box.style.display = 'none'; return; }
+    /* No number yet → no choices; they come back with the price. */
+    if (el('tierWrap')) el('tierWrap').style.display = 'none';
+    if (el('partyLine')) el('partyLine').innerHTML = d.partyLine;
 
     box.style.display = 'block';
     /* 15 or more, or the Sprinter Party Bus: quoted by hand, no number. */
@@ -1273,7 +1391,9 @@ window.WIZ = {
              pickup from midnight to 4:59 AM (it was missing here — lead #439). */
           var nightA = (res.airport && self._isNightTime(self.state.time)) ? self.NIGHT_FEE : 0;
           if (nightA) res.nightFee = nightA;
+          var core = amount + (res.stopFee || 0);
           amount = (amount + (res.stopFee || 0) + nightA) * cars + (res.seatFee || 0);
+          amount = self.renderTiers(d, res, amount, core, 1);
           self._lastFare = amount;
           txt('fareEstLabel', d.fareTimeLabel);
           txt('fareEstAmount', '~$' + amount);
@@ -1289,6 +1409,9 @@ window.WIZ = {
       this._estReq = (this._estReq || 0) + 1; /* invalidate any in-flight drive-time lookup */
       /* Several SUVs: the fare (with stops and the night fee) for each, child seats counted once. */
       var total = (res.amount - (res.seatFee || 0)) * cars + (res.seatFee || 0);
+      var legs = res.roundTrip ? 2 : 1;
+      var oneWay = res.kind === 'lax' ? 375 + (res.stopFee || 0) : res.amount - (res.nightFee || 0) - (res.seatFee || 0);
+      total = this.renderTiers(d, res, total, oneWay, legs);
       this._lastFare = total;
       var isEventRT = res.roundTrip && res.rtKind === 'event';
       txt('fareEstLabel', isEventRT ? d.fareEventLabel : d.fareLabel);
@@ -1720,7 +1843,6 @@ window.WIZ = {
       var dateEl = el('rideDate');
       if (dateEl && dateEl.value) this.state.date = dateEl.value;
       this.syncTime();
-      var v = el('vehicle'); if (v && v.value) this.state.vehicle = v.value;
       var f = el('flight');  if (f) this.state.flight = f.value;
       var px = el('passengers'); if (px && px.value) this.state.passengers = px.value;
     }
@@ -1765,6 +1887,8 @@ window.WIZ = {
         zone: !res ? 'none' : (res.custom ? 'custom' : (res.kind || res.rtKind || 'other')),
         price: custom ? null : this._lastFare,
         custom_quote: custom,
+        tier: s.vehicle || null,
+        meet_greet: !!s.meetGreet,
         stops: (s.stops || []).filter(Boolean).length
       });
     }
@@ -1830,7 +1954,7 @@ window.WIZ = {
 
     var bookingData = {
       serviceType:  s.serviceType,
-      vehicle:      s.vehicle,
+      vehicle:      this.vehicleForLead(),
       rideDate:     s.date,
       rideTime:     s.time,
       tripType:     s.roundTrip ? 'Round trip' : 'One way',
@@ -1844,7 +1968,7 @@ window.WIZ = {
       clientName:   s.name,
       clientPhone:  s.phone,
       clientEmail:  s.email,
-      notes:        [s.notes, s.seats ? 'Child seats: ' + s.seats : ''].filter(Boolean).join(' | '),
+      notes:        [s.notes, s.seats ? 'Child seats: ' + s.seats : '', this.tierLine().replace(/\n/g, ' | ')].filter(Boolean).join(' | '),
       payment:      s.pay,
       route:        route
     };
@@ -1907,10 +2031,10 @@ window.WIZ = {
           dropoff:       s.dropoff || null,
           ride_datetime: this.rideDateTimeISO(),
           flight_number: s.flight  || null,
-          vehicle:       s.vehicle || null,
+          vehicle:       this.vehicleForLead(),
           passengers:    s.passengers || null,
           notes:         [s.notes, (s.stops && s.stops.length) ? 'Stops: ' + s.stops.join(', ') : '',
-                          s.seats ? 'Child seats: ' + s.seats : '', this.groupLine()]
+                          s.seats ? 'Child seats: ' + s.seats : '', this.tierLine(), this.groupLine()]
                            .filter(function(x) { return x && String(x).trim(); }).join('\n') || null,
           price:         (typeof this._lastFare === 'number') ? this._lastFare : null,
           sms_consent:   !!s.smsConsent,
@@ -2024,7 +2148,9 @@ window.WIZ = {
       step:        0,
       submitted:   false,
       serviceType: '',
-      vehicle:     'Escalade',
+      vehicle:     'Black SUV',
+    tier:        'Black SUV',
+    meetGreet:   false,
       date:        todayISO(),
       time:        '',
       roundTrip:   false,
