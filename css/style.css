@@ -1880,3 +1880,8 @@ p { text-wrap: pretty; }
 .mg-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 14px; line-height: 1.4; cursor: pointer; }
 .mg-row input { margin-top: 3px; accent-color: var(--gold); }
 .tier-note { margin: 10px 0 0; font-size: 12.5px; color: var(--gray); }
+/* Quick answer box at the top of a blog post: the direct answer to the
+   question people search, before the long read (Search Console 25.12). */
+.quick-answer { border: 1px solid rgba(201,168,76,0.28); border-left: 3px solid var(--gold); border-radius: 10px; padding: 20px 22px; margin: 0 0 36px; background: rgba(201,168,76,0.05); }
+.quick-answer h2 { font-size: 1.25rem; margin: 0 0 10px !important; }
+.quick-answer p { margin: 0; }
