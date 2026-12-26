@@ -250,8 +250,8 @@
       $('tyPax').textContent = t.pax || '—';
       if (['Black SUV', 'Escalade', 'VIP'].indexOf(t.vehicle) !== -1) $('tyVeh').textContent = t.vehicle;
       else $('tyVehRow').hidden = true;
-      if (typeof t.price === 'number') $('tyPrice').innerHTML = '<span class="lang-en">from</span><span class="lang-es">desde</span> $' + t.price + (t.roundTrip ? ' <span class="lang-en">round trip</span><span class="lang-es">ida y vuelta</span>' : '');
-      try { var es = localStorage.getItem('per_lang') === 'es'; $('tyPrice').querySelectorAll('.lang-en,.lang-es').forEach(function (el) { el.style.display = (el.className === 'lang-es') === es ? 'inline' : 'none'; }); } catch (e) {}
+      if (typeof t.price === 'number') { $('tyPrice').innerHTML = '<span class="lang-en">from</span><span class="lang-es">desde</span> $' + t.price + (t.roundTrip ? ' <span class="lang-en">round trip</span><span class="lang-es">ida y vuelta</span>' : '');
+      try { var es = localStorage.getItem('per_lang') === 'es'; $('tyPrice').querySelectorAll('.lang-en,.lang-es').forEach(function (el) { el.style.display = (el.className === 'lang-es') === es ? 'inline' : 'none'; }); } catch (e) {} }
       else $('tyPriceRow').hidden = true;
       $('tyTrip').hidden = false;
       /* Return trip: only for a one-way transfer, addresses swapped. */

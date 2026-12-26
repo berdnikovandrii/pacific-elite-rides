@@ -2148,7 +2148,7 @@ window.WIZ = {
         pickup: s.pickup || '', dropoff: s.dropoff || '',
         date: s.date || '', time: s.time || '',
         pax: s.passengers || '', price: (typeof this._lastFare === 'number') ? this._lastFare : null,
-        vehicle: s.vehicle || '', roundTrip: !!s.roundTrip, service: service,
+        vehicle: this.vehicleForLead(), roundTrip: !!s.roundTrip, service: service,
         hourly: this.HOURLY_SERVICES.indexOf(service) !== -1
       }));
     } catch (e) {}
