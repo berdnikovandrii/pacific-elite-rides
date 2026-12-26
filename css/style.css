@@ -1901,3 +1901,25 @@ p { text-wrap: pretty; }
 .ty-review .stars { color: var(--gold); font-size: 13px; letter-spacing: 2px; }
 .ty-review p { margin: 6px 0; font-size: 14.5px; line-height: 1.5; color: var(--white-soft); }
 .ty-review span { font-size: 12.5px; color: var(--gray); }
+
+/* Light motion on the Request received page (Andrii 26.12): the check draws
+   itself, the blocks rise in one after another, the return-trip button glows
+   once. CSS only; the global prefers-reduced-motion rule ends each animation
+   at its final frame at once. */
+.ty-check { display: block; margin: 0 auto 20px; }
+.ty-check-ring, .ty-check-tick { fill: none; stroke: var(--gold); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ty-check-ring { stroke-dasharray: 189; stroke-dashoffset: 189; animation: ty-draw .7s cubic-bezier(.65,0,.35,1) .05s forwards; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.ty-check-tick { stroke-width: 3.5; stroke-dasharray: 40; stroke-dashoffset: 40; animation: ty-draw .35s ease-out .65s forwards; }
+@keyframes ty-draw { to { stroke-dashoffset: 0; } }
+.ty-wrap > :not(.ty-check) { animation: ty-rise .55s cubic-bezier(.2,.7,.2,1) both; }
+.ty-wrap > :nth-child(2) { animation-delay: .55s; }
+.ty-wrap > :nth-child(3) { animation-delay: .65s; }
+.ty-wrap > :nth-child(4) { animation-delay: .78s; }
+.ty-wrap > :nth-child(5) { animation-delay: .9s; }
+.ty-wrap > :nth-child(6) { animation-delay: 1.02s; }
+.ty-wrap > :nth-child(7) { animation-delay: 1.14s; }
+.ty-wrap > :nth-child(n+8) { animation-delay: 1.26s; }
+@keyframes ty-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.ty-return { animation: ty-rise .55s cubic-bezier(.2,.7,.2,1) 1.02s both, ty-glow 1.6s ease-out 1.7s 1; }
+@keyframes ty-glow { 0% { box-shadow: 0 0 0 0 rgba(201,168,76,.55); } 100% { box-shadow: 0 0 0 14px rgba(201,168,76,0); } }
+.ty-wrap [hidden] { display: none !important; }
