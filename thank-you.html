@@ -110,7 +110,6 @@
 
         <div class="ty-card ty-owner">
           <div class="ty-owner-head">
-            <div class="ty-photo" aria-hidden="true">A</div>
             <div><div class="ty-owner-name">Andrii</div><div class="ty-small"><span class="lang-en">Owner, Pacific Elite Rides</span><span class="lang-es">Dueño, Pacific Elite Rides</span></div></div>
           </div>
           <p class="ty-owner-text"><span class="lang-en">Hi, I&rsquo;m Andrii, the owner. If I&rsquo;m not behind the wheel, I&rsquo;ll reply to you myself. If I&rsquo;m driving, you&rsquo;ll get an automatic quote by email first, and I&rsquo;ll confirm your ride personally as soon as I&rsquo;m parked.</span><span class="lang-es">Hola, soy Andrii, el dueño. Si no estoy al volante, le respondo yo mismo. Si estoy manejando, primero recibirá una cotización automática por correo y yo confirmaré su viaje personalmente en cuanto me estacione.</span></p>
@@ -251,7 +250,8 @@
       $('tyPax').textContent = t.pax || '—';
       if (['Black SUV', 'Escalade', 'VIP'].indexOf(t.vehicle) !== -1) $('tyVeh').textContent = t.vehicle;
       else $('tyVehRow').hidden = true;
-      if (typeof t.price === 'number') $('tyPrice').textContent = 'from $' + t.price + (t.roundTrip ? ' round trip' : '');
+      if (typeof t.price === 'number') $('tyPrice').innerHTML = '<span class="lang-en">from</span><span class="lang-es">desde</span> $' + t.price + (t.roundTrip ? ' <span class="lang-en">round trip</span><span class="lang-es">ida y vuelta</span>' : '');
+      try { var es = localStorage.getItem('per_lang') === 'es'; $('tyPrice').querySelectorAll('.lang-en,.lang-es').forEach(function (el) { el.style.display = (el.className === 'lang-es') === es ? 'inline' : 'none'; }); } catch (e) {}
       else $('tyPriceRow').hidden = true;
       $('tyTrip').hidden = false;
       /* Return trip: only for a one-way transfer, addresses swapped. */
