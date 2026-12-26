@@ -315,10 +315,10 @@
           <!-- Zone-based flat-rate estimate (filled by WIZ.updateEstimate) -->
           <div class="fare-est" id="fareEst" style="display:none">
             <div class="fare-est-row">
-              <span class="fare-est-label" id="fareEstLabel">Estimated flat rate</span>
+              <span class="fare-est-label" id="fareEstLabel">Your price from</span>
               <span class="fare-est-amount" id="fareEstAmount">&mdash;</span>
             </div>
-            <p class="fare-est-note" id="fareEstNote">All-inclusive &middot; SUV up to 6 &middot; no surge</p>
+            <p class="fare-est-note" id="fareEstNote">Exact flat price in your quote &middot; locked once you confirm &middot; no surge</p>
             <!-- Black SUV / Escalade / VIP (Andrii 20.12 + 23.12 + 25.12) -->
             <div class="tier-wrap" id="tierWrap" style="display:none">
               <div class="tier-list" id="tierList" role="radiogroup"></div>
@@ -508,8 +508,8 @@ var DICT = {
     errReq:   'Required',
     errEmail: 'Enter a valid email',
     flightOptional: '(optional)',
-    fareLabel: 'Estimated flat rate',
-    fareNote: 'All-inclusive · SUV up to 6 · no surge',
+    fareLabel: 'Your price from',
+    fareNote: 'Exact flat price in your quote · locked once you confirm · no surge',
     fareOneStop: 'includes 1 stop',
     fareNStops: 'includes {n} stops',
     fareCustomLabel: 'Custom quote',
@@ -517,7 +517,7 @@ var DICT = {
     fareCalcLabel: 'Calculating estimate…',
     fareTimeLabel: 'Estimated fare',
     fareTimeNote: 'Based on drive time · hourly rate, $75 min · confirmed within 15 min',
-    fareEventLabel: 'Estimated flat rate',
+    fareEventLabel: 'Your price from',
     fareEventNote: 'Round trip · includes up to 5 hrs wait during the event · SUV up to 6',
     paxOptSuvs: '{n} black SUVs',
     paxOptSeven: 'One large 7-seat SUV',
@@ -626,8 +626,8 @@ var DICT = {
     errReq:   'Requerido',
     errEmail: 'Correo inválido',
     flightOptional: '(opcional)',
-    fareLabel: 'Tarifa fija estimada',
-    fareNote: 'Todo incluido · SUV hasta 6 · sin surge',
+    fareLabel: 'Su precio desde',
+    fareNote: 'Precio fijo exacto en su cotización · no cambia al confirmar · sin surge',
     fareOneStop: 'incluye 1 parada',
     fareNStops: 'incluye {n} paradas',
     fareCustomLabel: 'Cotización personalizada',
@@ -635,7 +635,7 @@ var DICT = {
     fareCalcLabel: 'Calculando estimado…',
     fareTimeLabel: 'Tarifa estimada',
     fareTimeNote: 'Según tiempo de viaje · tarifa por hora, mín. $75 · confirmada en 15 min',
-    fareEventLabel: 'Tarifa fija estimada',
+    fareEventLabel: 'Su precio desde',
     fareEventNote: 'Ida y vuelta · incluye hasta 5 h de espera durante el evento · SUV hasta 6',
     paxOptSuvs: '{n} SUV negras',
     paxOptSeven: 'SUV grande de 7 asientos',
