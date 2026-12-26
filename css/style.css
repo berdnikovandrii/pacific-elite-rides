@@ -1874,3 +1874,30 @@ p { text-wrap: pretty; }
 .quick-answer { border: 1px solid rgba(201,168,76,0.28); border-left: 3px solid var(--gold); border-radius: 10px; padding: 20px 22px; margin: 0 0 36px; background: rgba(201,168,76,0.05); }
 .quick-answer h2 { font-size: 1.25rem; margin: 0 0 10px !important; }
 .quick-answer p { margin: 0; }
+
+/* ── Request received page (thank-you.html, ШТАБ 26.12) ── */
+.ty-wrap { padding: 40px 22px 44px; text-align: center; max-width: 520px; margin: 0 auto; }
+.ty-lead { margin: 0 auto 24px !important; }
+.ty-card { text-align: left; border: 1px solid rgba(201,168,76,0.22); border-radius: 12px; padding: 18px 18px; margin: 0 0 14px; background: rgba(255,255,255,0.02); }
+.ty-route { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-family: var(--font-display); font-size: 1.25rem; color: var(--white); line-height: 1.3; }
+.ty-arrow { color: var(--gold); }
+.ty-rows { display: grid; gap: 6px; margin-top: 12px; font-size: 14px; color: var(--gray); }
+.ty-rows > div { display: flex; justify-content: space-between; gap: 12px; }
+.ty-rows b { color: var(--white); font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.ty-small { font-size: 12.5px; color: var(--gray); margin: 10px 0 0; }
+.ty-owner-head { display: flex; align-items: center; gap: 12px; }
+.ty-photo { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(201,168,76,0.15); color: var(--gold); font-family: var(--font-display); font-size: 1.4rem; flex: none; background-size: cover; background-position: center; }
+.ty-owner-name { font-weight: 600; color: var(--white); }
+.ty-owner-head .ty-small { margin: 2px 0 0; }
+.ty-owner-text { font-size: 15px; line-height: 1.55; color: var(--white-soft); margin: 12px 0 14px; }
+.ty-btns { display: flex; gap: 10px; }
+.ty-btns .btn { flex: 1; justify-content: center; }
+.ty-h { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+.ty-next ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; color: var(--white-soft); line-height: 1.45; }
+.ty-return { display: flex; justify-content: center; width: 100%; margin: 4px 0 22px; }
+.ty-reviews { text-align: left; margin-top: 10px; }
+.ty-reviews .ty-h .ty-small { text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.ty-review { border-top: 1px solid rgba(255,255,255,0.07); padding: 12px 0; }
+.ty-review .stars { color: var(--gold); font-size: 13px; letter-spacing: 2px; }
+.ty-review p { margin: 6px 0; font-size: 14.5px; line-height: 1.5; color: var(--white-soft); }
+.ty-review span { font-size: 12.5px; color: var(--gray); }
