@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=a31ccba5">
+  <link rel="stylesheet" href="css/style.css?v=231833ea">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-MRH0C5ZBF1"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -89,14 +89,57 @@
 <div class="wiz-page">
   <div class="wiz-outer">
     <div class="wiz-card">
-      <div style="padding:56px 40px;text-align:center">
-        <div class="wiz-success-icon">&#10003;</div>
-        <h1 class="wiz-title">Request Received</h1>
-        <p class="wiz-sub" style="max-width:420px;margin:0 auto 28px">
-          Thank you &#8212; we'll confirm your ride within 15 minutes. Check your email for details.
-          Payment is in cash, by Zelle or Venmo, by card (+3.5%), or by an emailed invoice &#8212;
-          no charge until your ride is confirmed.
-        </p>
+      <div class="ty-wrap">
+        <svg class="ty-check" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle class="ty-check-ring" cx="32" cy="32" r="30"/><path class="ty-check-tick" d="M20 33 l8 8 l16 -18"/></svg>
+        <h1 class="wiz-title"><span class="lang-en">Request received<span class="ty-name"></span></span><span class="lang-es">Solicitud recibida<span class="ty-name"></span></span></h1>
+        <p class="wiz-sub ty-lead"><span class="lang-en">You&rsquo;ll hear from us within 15 minutes.</span><span class="lang-es">Le respondemos en 15 minutos.</span></p>
+
+        <!-- Trip card: from sessionStorage 'per_trip' (booking.html), never the URL.
+             ph-no-capture keeps it out of session replay. Hidden when there is no data
+             (direct visit, refresh). -->
+        <div class="ty-card ty-trip ph-no-capture" id="tyTrip" hidden>
+          <div class="ty-route"><span id="tyFrom"></span><span class="ty-arrow" aria-hidden="true">&rarr;</span><span id="tyTo"></span></div>
+          <div class="ty-rows">
+            <div><span class="lang-en">When</span><span class="lang-es">Cuándo</span><b id="tyWhen"></b></div>
+            <div><span class="lang-en">Passengers</span><span class="lang-es">Pasajeros</span><b id="tyPax"></b></div>
+            <div id="tyVehRow"><span class="lang-en">Vehicle</span><span class="lang-es">Vehículo</span><b id="tyVeh"></b></div>
+            <div id="tyPriceRow"><span class="lang-en">Your price</span><span class="lang-es">Su precio</span><b id="tyPrice"></b></div>
+          </div>
+          <p class="ty-small"><span class="lang-en">No charge until your ride is confirmed.</span><span class="lang-es">No se cobra nada hasta confirmar su viaje.</span></p>
+        </div>
+
+        <div class="ty-card ty-owner">
+          <div class="ty-owner-head">
+            <div><div class="ty-owner-name">Andrii</div><div class="ty-small"><span class="lang-en">Owner, Pacific Elite Rides</span><span class="lang-es">Dueño, Pacific Elite Rides</span></div></div>
+          </div>
+          <p class="ty-owner-text"><span class="lang-en">Hi, I&rsquo;m Andrii, the owner. If I&rsquo;m not behind the wheel, I&rsquo;ll reply to you myself. If I&rsquo;m driving, you&rsquo;ll get an automatic quote by email first, and I&rsquo;ll confirm your ride personally as soon as I&rsquo;m parked.</span><span class="lang-es">Hola, soy Andrii, el dueño. Si no estoy al volante, le respondo yo mismo. Si estoy manejando, primero recibirá una cotización automática por correo y yo confirmaré su viaje personalmente en cuanto me estacione.</span></p>
+          <div class="ty-btns">
+            <a class="btn btn-outline" href="sms:+16193945340" data-cta="sms-thanks"><span class="lang-en">Text</span><span class="lang-es">Mensaje</span></a>
+            <a class="btn btn-outline" href="tel:+16193945340" data-cta="call-thanks"><span class="lang-en">Call</span><span class="lang-es">Llamar</span></a>
+          </div>
+        </div>
+
+        <div class="ty-card ty-next">
+          <div class="ty-h"><span class="lang-en">What happens next</span><span class="lang-es">Qué sigue</span></div>
+          <ol>
+            <li><span class="lang-en">We confirm by text or email.</span><span class="lang-es">Confirmamos por mensaje o correo.</span></li>
+            <li><span class="lang-en">You get your chauffeur&rsquo;s name and car before the ride.</span><span class="lang-es">Antes del viaje recibe el nombre de su chofer y el auto.</span></li>
+            <li><span class="lang-en">You pay after the ride: cash, Zelle or Venmo, or card (+3.5%).</span><span class="lang-es">Paga después del viaje: efectivo, Zelle o Venmo, o tarjeta (+3.5%).</span></li>
+          </ol>
+        </div>
+
+        <a href="booking.html" class="btn btn-primary ty-return" id="tyReturn" hidden data-cta="return-thanks"><span class="lang-en">Add a return trip</span><span class="lang-es">Agregar el regreso</span></a>
+
+        <div class="ty-reviews">
+          <div class="ty-h"><span class="lang-en">What riders say</span><span class="lang-es">Lo que dicen los clientes</span> <span class="ty-small" id="tyRating">5.0 &#9733; Google</span></div>
+          <div id="tyReviewList">
+            <div class="ty-review"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>Definitely the best car service I have ever used. Andrii and his team are incredibly professional. Communication was perfect. The vehicles were spotless. They have a customer for life.</p><span>Patrick Dailey &middot; Google</span></div>
+            <div class="ty-review"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>Had a smooth pick up from the air port and dropped off at my hotel. Andrii was super nice and tell my aunt and I areas to see while here.</p><span>Lindsey Taylor &middot; Google</span></div>
+          </div>
+        </div>
+
+        <p class="ty-small" style="margin-top:26px"><span class="lang-en">Book your next ride faster in our iPhone app</span><span class="lang-es">Reserve más rápido en nuestra app para iPhone</span></p>
+        <a href="https://apps.apple.com/us/app/id6833778131" class="app-badge" style="margin-top:10px" target="_blank" rel="noopener" data-cta="app-thanks" aria-label="Download on the App Store"><img class="lang-en" src="web-photos/app-store-badge-en.svg" alt="Download on the App Store" width="120" height="40" loading="lazy"><img class="lang-es" src="web-photos/app-store-badge-es.svg" alt="Consíguelo en el App Store" width="120" height="40" loading="lazy"></a>
         <!-- ── "How did you hear about us?" ───────────────────────────────
              Asked here rather than in the form: the booking is already in, so
              a skipped question costs nothing. Hidden by default and revealed
@@ -111,13 +154,8 @@
         </div>
 
         <a href="booking.html" class="wiz-primary" style="max-width:280px;margin:0 auto;display:block;background:transparent;border:1px solid rgba(201,168,76,.35);color:var(--gold);text-decoration:none;padding:14px 0">
-          Book Another Ride
+          <span class="lang-en">Book another ride</span><span class="lang-es">Reservar otro viaje</span>
         </a>
-        <p style="margin-top:24px">
-          <a href="tel:+16193945340" style="color:var(--gold)">Or call us at (619) 394-5340</a>
-        </p>
-        <p style="margin-top:28px;font-size:13px;color:rgba(255,255,255,.55)">Book your next ride faster in our iPhone app</p>
-        <a href="https://apps.apple.com/us/app/id6833778131" class="app-badge" style="margin-top:10px" target="_blank" rel="noopener" data-cta="app-thanks" aria-label="Download on the App Store"><img class="lang-en" src="web-photos/app-store-badge-en.svg" alt="Download on the App Store" width="120" height="40" loading="lazy"><img class="lang-es" src="web-photos/app-store-badge-es.svg" alt="Consíguelo en el App Store" width="120" height="40" loading="lazy"></a>
         <!-- The moment right after booking is the one time someone is actually
              pleased with us, so it is the best place to ask for a follow. -->
         <p style="margin-top:28px;font-size:13px;color:rgba(255,255,255,.45)">
@@ -190,6 +228,72 @@
     </div>
   </div>
 </footer>
+
+<!-- ── Request received: trip card, first name, return trip, live reviews (ШТАБ 26.12) ── -->
+<script>
+  (function() {
+    var t = null;
+    try { t = JSON.parse(sessionStorage.getItem('per_trip') || 'null'); sessionStorage.removeItem('per_trip'); } catch (e) {}
+    if (!t) return;                                   /* direct visit or refresh: no card */
+    function $(id) { return document.getElementById(id); }
+    function short(a) { return String(a || '').split(',')[0].trim(); }
+    if (t.name) [].forEach.call(document.querySelectorAll('.ty-name'), function(n) { n.textContent = ', ' + t.name; });
+    if (t.pickup && t.dropoff) {
+      $('tyFrom').textContent = short(t.pickup);
+      $('tyTo').textContent = short(t.dropoff);
+      var when = '';
+      if (t.date) {
+        var d = new Date(t.date + 'T12:00:00');
+        when = d.toLocaleDateString(document.documentElement.lang === 'es' ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+      $('tyWhen').textContent = [when, t.time].filter(Boolean).join(' · ') + ' (San Diego time)';
+      $('tyPax').textContent = t.pax || '—';
+      if (['Black SUV', 'Escalade', 'VIP'].indexOf(t.vehicle) !== -1) $('tyVeh').textContent = t.vehicle;
+      else $('tyVehRow').hidden = true;
+      if (typeof t.price === 'number') { $('tyPrice').innerHTML = '<span class="lang-en">from</span><span class="lang-es">desde</span> $' + t.price + (t.roundTrip ? ' <span class="lang-en">round trip</span><span class="lang-es">ida y vuelta</span>' : '');
+      try { var es = localStorage.getItem('per_lang') === 'es'; $('tyPrice').querySelectorAll('.lang-en,.lang-es').forEach(function (el) { el.style.display = (el.className === 'lang-es') === es ? 'inline' : 'none'; }); } catch (e) {} }
+      else $('tyPriceRow').hidden = true;
+      $('tyTrip').hidden = false;
+      /* Return trip: only for a one-way transfer, addresses swapped. */
+      if (!t.roundTrip && !t.hourly) {
+        var r = $('tyReturn');
+        r.hidden = false;
+        r.addEventListener('click', function() {
+          try { sessionStorage.setItem('per_return', JSON.stringify({ pickup: t.dropoff, dropoff: t.pickup, pax: t.pax, service: t.service })); } catch (e) {}
+          if (window.PER_PH) window.PER_PH.track('return_trip_clicked', {});
+        });
+        if (t.service) r.href = 'booking.html?service=' + encodeURIComponent(t.service);
+      }
+    }
+  })();
+
+  /* Live Google reviews, the same source as the home page; the two static
+     ones above stay if anything fails. */
+  window.initTyReviews = function() {
+    if (!window.google || !google.maps || !google.maps.importLibrary) return;
+    google.maps.importLibrary('places').then(function(lib) {
+      var place = new lib.Place({ id: 'ChIJE0qtZLk4QSARFMPubxQjFBs' });
+      return place.fetchFields({ fields: ['reviews', 'rating', 'userRatingCount'] }).then(function() {
+        if (place.rating) document.getElementById('tyRating').textContent = place.rating.toFixed(1) + ' \u2605 · ' + (place.userRatingCount || 0) + ' Google reviews';
+        var list = (place.reviews || []).filter(function(r) {
+          var x = (typeof r.text === 'string' ? r.text : (r.text && r.text.text)) || '';
+          return (r.rating || 0) >= 5 && x.length > 40 && x.length < 260;
+        }).slice(0, 3);
+        if (!list.length) return;
+        var box = document.getElementById('tyReviewList'); box.innerHTML = '';
+        list.forEach(function(r) {
+          var x = (typeof r.text === 'string' ? r.text : (r.text && r.text.text)) || '';
+          var c = document.createElement('div'); c.className = 'ty-review';
+          var st = document.createElement('div'); st.className = 'stars'; st.textContent = '\u2605\u2605\u2605\u2605\u2605';
+          var p = document.createElement('p'); p.textContent = x;
+          var a = document.createElement('span'); a.textContent = ((r.authorAttribution || {}).displayName || 'Google user') + ' · Google';
+          c.appendChild(st); c.appendChild(p); c.appendChild(a); box.appendChild(c);
+        });
+      });
+    }).catch(function() {});
+  };
+</script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyChchqhl_aWwNHGm_uZqzYxLJ3ZUyIY8gM&libraries=places&callback=initTyReviews"></script>
 
 <script src="js/main.js?v=9dbdfbdd"></script>
 
